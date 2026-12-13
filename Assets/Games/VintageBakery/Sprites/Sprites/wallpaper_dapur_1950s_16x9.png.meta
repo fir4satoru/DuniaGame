@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 8079ba4b662767c43ab6a33fa50cb8ae
+guid: d31ebc32945f4dd46b99380e811ce945
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      wallpaper_dapur_1950s_16x9_0: -559734412062107969
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

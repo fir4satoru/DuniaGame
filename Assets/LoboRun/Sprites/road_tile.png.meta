@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      road_tile_0: 3816519818454282113
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

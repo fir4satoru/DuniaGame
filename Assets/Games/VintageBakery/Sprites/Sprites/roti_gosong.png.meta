@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 337777b841602f44c99c1e8c7b913b82
+guid: bbcea6b17b37caa46b743c54d48dd49f
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      roti_gosong_0: 2338874605110123217
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

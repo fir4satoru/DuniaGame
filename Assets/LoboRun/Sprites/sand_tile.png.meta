@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      sand_tile_0: -4119988391040486372
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

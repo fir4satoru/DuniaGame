@@ -6,6 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/HubMenu/Scenes/Scene_MainMenu.unity
+    guid: 6cfdd4788430c084186265ffac96e997
+  - enabled: 1
+    path: Assets/Games/RetroGridBreaker/Scenes/Scene_RetroGridBreaker.unity
+    guid: b827baf2fd84cdf478d142234c8a3740
+  - enabled: 1
+    path: Assets/Games/VintageBakery/Scenes/Scene_VintageBakery.unity
+    guid: 62c43003d7c954549acf92043f9beb3b
+  - enabled: 1
     path: Assets/LoboRun/Scenes/LoboRun_Main.unity
     guid: 91d29314f63567647a64d9ce120b7b01
   - enabled: 1

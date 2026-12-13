@@ -29,7 +29,7 @@ namespace LoboRun
         public bool isInvincible = false;
 
         [Header("Menu Gabungan Kelompok")]
-        public string hubMenuSceneName = "MenuGabungan";
+        public string hubMenuSceneName = "Scene_MainMenu";
 
         [Header("Referensi UI HUD")]
         public GameObject hudBar;

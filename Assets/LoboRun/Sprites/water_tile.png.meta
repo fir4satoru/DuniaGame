@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      water_tile_0: -9171819887739478639
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

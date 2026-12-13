@@ -5252,7 +5252,7 @@ MonoBehaviour:
   isGameActive: 1
   isPaused: 0
   isInvincible: 0
-  hubMenuSceneName: MenuGabungan
+  hubMenuSceneName: Scene_MainMenu
   hudBar: {fileID: 1603309664}
   coinText: {fileID: 1517675900}
   livesText: {fileID: 0}
