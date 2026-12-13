@@ -226,6 +226,8 @@ namespace LoboRun
         public void ExitToHubMenu()
         {
             PlaySfx(clickSfx);
+            skipStartMenuOnLoad = false;
+            if (bgmSource != null) bgmSource.Stop();
             Time.timeScale = 1f;
 
             if (Application.CanStreamedLevelBeLoaded(hubMenuSceneName))

@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      koin_emas_0: -1787413472821575966
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

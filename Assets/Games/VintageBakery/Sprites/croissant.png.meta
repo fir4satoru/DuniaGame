@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      croissant_0: -3877866709460508296
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

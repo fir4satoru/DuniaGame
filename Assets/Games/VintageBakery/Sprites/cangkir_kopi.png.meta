@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      cangkir_kopi_0: 3802198311433067266
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

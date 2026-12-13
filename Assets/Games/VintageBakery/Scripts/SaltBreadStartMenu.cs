@@ -235,6 +235,10 @@ namespace VintageBakery
 
             overlay.SetActive(true);
             Time.timeScale = 0f;
+            if (GameManager.instance != null && GameManager.instance.bgmSource != null)
+            {
+                GameManager.instance.bgmSource.Pause();
+            }
         }
 
         void SetupGameOverPanel()
@@ -375,7 +379,12 @@ namespace VintageBakery
 
         void ExitGame()
         {
+            PlayerPrefs.SetInt("IsRestarting", 0);
             Time.timeScale = 1f;
+            if (GameManager.instance != null && GameManager.instance.bgmSource != null)
+            {
+                GameManager.instance.bgmSource.Stop();
+            }
             if (Application.CanStreamedLevelBeLoaded("Scene_MainMenu"))
             {
                 SceneManager.LoadScene("Scene_MainMenu");
