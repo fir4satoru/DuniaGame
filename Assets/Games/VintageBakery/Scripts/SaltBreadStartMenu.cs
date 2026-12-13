@@ -286,35 +286,43 @@ namespace VintageBakery
             }
 
             // Tombol MAIN LAGI di (0, 0), 190 x 56
-            CreateGameOverButton(
-                goTf,
-                "MainLagiButton",
-                "MAIN LAGI",
-                new Vector2(0f, 0f),
-                new Vector2(190f, 56f),
-                "#E8A848",
-                "#F5BC62",
-                "#C98A32",
-                () =>
-                {
-                    PlayerPrefs.SetInt("IsRestarting", 1);
-                    Time.timeScale = 1f;
-                    SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-                }
-            );
+            try
+            {
+                CreateGameOverButton(
+                    goTf,
+                    "MainLagiButton",
+                    "MAIN LAGI",
+                    new Vector2(0f, 0f),
+                    new Vector2(190f, 56f),
+                    "#E8A848",
+                    "#F5BC62",
+                    "#C98A32",
+                    () =>
+                    {
+                        PlayerPrefs.SetInt("IsRestarting", 1);
+                        Time.timeScale = 1f;
+                        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                    }
+                );
+            }
+            catch (System.Exception e) { Debug.LogWarning("MainLagiButton: " + e.Message); }
 
             // Tombol KELUAR di (0, -72), 175 x 52
-            CreateGameOverButton(
-                goTf,
-                "GameOverExitButton",
-                "KELUAR",
-                new Vector2(0f, -72f),
-                new Vector2(175f, 52f),
-                "#C87A32",
-                "#DC8C42",
-                "#A66224",
-                ExitGame
-            );
+            try
+            {
+                CreateGameOverButton(
+                    goTf,
+                    "GameOverExitButton",
+                    "KELUAR",
+                    new Vector2(0f, -72f),
+                    new Vector2(175f, 52f),
+                    "#C87A32",
+                    "#DC8C42",
+                    "#A66224",
+                    () => ExitGame()
+                );
+            }
+            catch (System.Exception e) { Debug.LogWarning("GameOverExitButton: " + e.Message); }
         }
 
         void CreateGameOverButton(Transform parent, string objName, string label, Vector2 pos, Vector2 size, string normalHex, string hoverHex, string pressHex, UnityEngine.Events.UnityAction onClick)
