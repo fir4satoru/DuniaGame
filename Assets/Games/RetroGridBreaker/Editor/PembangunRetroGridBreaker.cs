@@ -41,6 +41,39 @@ namespace RetroGridBreaker.AlatEditor
         private static readonly Color WarnaOker         = UbahHex("#CB883A");
         private static readonly Color WarnaTerracotta   = UbahHex("#A14016");
 
+        /// <summary>
+        /// Versi otomatis tanpa dialog untuk eksekusi batchmode Unity.
+        /// </summary>
+        public static void BuatSemuaAsetDanAdeganBatch()
+        {
+            PastikanSemuaFolder();
+            BuatSemuaGambar();
+            PhysicsMaterial2D bahanPantul = BuatAtauPerbaruiBahanPantul();
+            BuatSemuaSuara();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            BuatAtauPerbaruiTingkat();
+            AssetDatabase.SaveAssets();
+            KumpulanCetakan cetakan = BuatAtauPerbaruiCetakan(bahanPantul);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            HapusAdeganLamaJikaAda();
+            BangunAdeganUtama(cetakan, bahanPantul);
+            AturDaftarBangunAdegan();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            List<string> masalah = new List<string>();
+            PeriksaHasilProyek(masalah);
+            if (masalah.Count > 0)
+            {
+                Debug.LogError("[PembangunRetroGridBreaker] BATCH MASALAH:\n- " + string.Join("\n- ", masalah));
+            }
+            else
+            {
+                Debug.Log("[PembangunRetroGridBreaker] BATCH BERHASIL: Scene_RetroGridBreaker.unity & semua aset selesai dibangun ulang.");
+            }
+        }
+
         [MenuItem("Alat/Retro Grid Breaker/Buat Aset dan Adegan")]
         public static void BuatSemuaAsetDanAdegan()
         {
@@ -1326,7 +1359,11 @@ namespace RetroGridBreaker.AlatEditor
             blokWarna.colorMultiplier = 1f;
             tombol.colors = blokWarna;
 
-            TMP_Text teksLabel = BuatTeksTmp(objek.transform, "TeksTombol", label, 28, warnaTeks, Vector2.zero, ukuran - new Vector2(20f, 10f), FontStyles.Bold);
+            TMP_Text teksLabel = BuatTeksTmp(objek.transform, "TeksTombol", label, 26, warnaTeks, Vector2.zero, ukuran - new Vector2(18f, 8f), FontStyles.Bold);
+            teksLabel.enableWordWrapping = false;
+            teksLabel.enableAutoSizing = true;
+            teksLabel.fontSizeMin = 14f;
+            teksLabel.fontSizeMax = 26f;
             teksLabel.raycastTarget = false;
             return tombol;
         }
