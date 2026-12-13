@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: ab611a8859e288f41b2142095063df92
+guid: 0f68f935decc8fa4eb8074abc45d4a14
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -140,8 +140,7 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable:
-      kulit_telur_0: 515181510125486779
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

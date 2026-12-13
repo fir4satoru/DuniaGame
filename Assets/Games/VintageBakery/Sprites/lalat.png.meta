@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: e1990c51907a67141ae8ed9cc87b758a
+guid: d2e30b414324fd547b9508a956e1b842
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -140,8 +140,7 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable:
-      lalat_0: 5266090511993523407
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

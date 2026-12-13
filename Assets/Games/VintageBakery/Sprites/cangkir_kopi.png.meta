@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: d534ded2bbfdca547819b49a80a86cdd
+guid: f7927addd11125340bc60c1ce5656bd0
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -140,8 +140,7 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable:
-      cangkir_kopi_0: 3802198311433067266
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
