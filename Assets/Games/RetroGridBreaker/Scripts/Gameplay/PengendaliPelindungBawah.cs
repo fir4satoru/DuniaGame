@@ -16,6 +16,7 @@ namespace RetroGridBreaker.Permainan
 
         public bool SedangAktif { get; private set; }
 
+        // Saat awal ronde, pelindung bawah selalu dalam keadaan nonaktif
         private void Awake()
         {
             if (kotakPelindung == null)

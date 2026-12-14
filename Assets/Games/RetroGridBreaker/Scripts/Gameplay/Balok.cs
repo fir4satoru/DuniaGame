@@ -54,6 +54,7 @@ namespace RetroGridBreaker.Permainan
             TerapkanTampilan(lebar, tinggi);
         }
 
+        // Memilih gambar sesuai jenis balok dan menyesuaikan skalanya ke ukuran sel grid
         private void TerapkanTampilan(float lebar, float tinggi)
         {
             if (penampilGambar == null)
@@ -120,6 +121,7 @@ namespace RetroGridBreaker.Permainan
             Hancurkan();
         }
 
+        // Menandai balok hancur, menonaktifkan collider agar tidak double-hit, lalu lapor ke PengelolaPermainan
         private void Hancurkan()
         {
             if (sudahHancur)

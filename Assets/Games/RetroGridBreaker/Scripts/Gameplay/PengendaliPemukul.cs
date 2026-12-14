@@ -43,6 +43,7 @@ namespace RetroGridBreaker.Permainan
             posisiTetikusTerakhirX = Input.mousePosition.x;
         }
 
+        // Membaca input papan ketik/tetikus setiap frame lalu membatasi posisi pemukul di dalam arena
         private void Update()
         {
             // Hanya bergerak saat permainan aktif dan tidak dijeda

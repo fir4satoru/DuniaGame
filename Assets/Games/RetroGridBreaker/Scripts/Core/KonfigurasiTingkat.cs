@@ -47,6 +47,7 @@ namespace RetroGridBreaker.Inti
         public static readonly Color OkerPemukul      = UbahKodeWarna("#CB883A");
         public static readonly Color TerracottaAksen  = UbahKodeWarna("#A14016");
 
+        // Mengonversi kode warna teks (#RRGGBB) menjadi tipe Color Unity
         private static Color UbahKodeWarna(string kodeHex)
         {
             if (ColorUtility.TryParseHtmlString(kodeHex, out Color hasil))

@@ -95,6 +95,7 @@ namespace RetroGridBreaker.Permainan
             tubuhFisika.velocity = arahAman * kecepatanTerbatas;
         }
 
+        // Menangani arah pantulan bola saat mengenai pemukul, pelindung bawah, dinding, atau balok
         private void OnCollisionEnter2D(Collision2D tabrakan)
         {
             if (!SudahDiluncurkan || tubuhFisika == null)
@@ -257,6 +258,7 @@ namespace RetroGridBreaker.Permainan
             return diubah ? arah.normalized : arah;
         }
 
+        // Mengecek apakah kursor sedang berada di atas tombol UI agar klik tombol tidak meluncurkan bola
         private static bool ApakahKursorDiAtasAntarmuka()
         {
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();

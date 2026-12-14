@@ -17,6 +17,7 @@ namespace RetroGridBreaker.Permainan
             kotak.isTrigger = true;
         }
 
+        // Memproses bola yang jatuh (kurangi nyawa bila semua bola habis) atau penguat yang terlewat
         private void OnTriggerEnter2D(Collider2D objekLain)
         {
             // Jika bola jatuh melewati batas bawah

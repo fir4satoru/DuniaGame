@@ -58,6 +58,7 @@ namespace RetroGridBreaker.Inti
             MuatPengaturanVolume();
         }
 
+        // Memastikan AudioSource untuk musik latar dan efek suara sudah siap dipakai
         private void PastikanSumberSuara()
         {
             if (sumberMusik == null)
@@ -87,6 +88,7 @@ namespace RetroGridBreaker.Inti
             TerapkanVolume();
         }
 
+        // Menerapkan nilai volume terbaru ke kedua AudioSource
         private void TerapkanVolume()
         {
             if (sumberMusik != null)
@@ -148,6 +150,7 @@ namespace RetroGridBreaker.Inti
             }
         }
 
+        // Memutar lagu baru jika berbeda dari lagu yang sedang berjalan
         private void PutarKlipMusik(AudioClip klip)
         {
             if (sumberMusik == null || klip == null)
@@ -167,6 +170,7 @@ namespace RetroGridBreaker.Inti
             sumberMusik.Play();
         }
 
+        // Memutar efek suara singkat satu kali tanpa memotong efek lain
         private void PutarEfek(AudioClip klip, float skalaVolume = 1f)
         {
             if (sumberEfek == null || klip == null || VolumeEfek <= 0.001f)
