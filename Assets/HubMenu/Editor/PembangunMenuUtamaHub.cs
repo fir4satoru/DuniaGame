@@ -266,8 +266,8 @@ namespace DuniaGame.HubMenu.EditorTools
             BuatGaris(wadahUtama.transform, "StripAtas2", new Vector2(0f, 424f), new Vector2(1520f, 6f), WarnaOker);
             BuatGaris(wadahUtama.transform, "StripAtas3", new Vector2(0f, 414f), new Vector2(1520f, 6f), WarnaTerracotta);
 
-            // Header: DUNIA GAME + KELOMPOK 4
-            BuatTeksTmp(wadahUtama.transform, "JudulUtama", "DUNIA GAME", 72, WarnaKrem, new Vector2(0f, 345f), new Vector2(900f, 90f), FontStyles.Bold);
+            // Header: A.T.E.S ARCADE + KELOMPOK 4
+            BuatTeksTmp(wadahUtama.transform, "JudulUtama", "A.T.E.S ARCADE", 72, WarnaKrem, new Vector2(0f, 345f), new Vector2(960f, 90f), FontStyles.Bold);
 
             // Pita Badge "KELOMPOK 4"
             GameObject pitaKelompok = BuatKotakWarna(wadahUtama.transform, "PitaKelompok4", new Vector2(0f, 266f), new Vector2(360f, 48f), WarnaTerracotta);
