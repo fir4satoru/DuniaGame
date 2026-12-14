@@ -60,8 +60,12 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: PELUNCURAN_BOLA_UPDATE]
-        // Saat bola belum diluncurkan: menempel mengikuti posisi pemukul lalu meluncur ke atas (sudut acak ±18°)
-        // ketika pemain menekan Spasi (KeyCode.Space) atau Klik Kiri (MouseButtonDown(0) di luar tombol UI).
+        // ALUR DATA:
+        //   - MENGAMBIL posisi tempel dari PengendaliPemukul.AmbilPosisiAwalBola() selama belum diluncurkan.
+        //   - MENGAMBIL input Spasi / Klik Kiri (sambil cek EventSystem) -> mengirim arah luncur ke fungsi Luncurkan().
+        // FUNGSI MATH:
+        //   - Random.Range(-18f, 18f) * Mathf.Deg2Rad: menghasilkan sudut acak sedikit miring dalam radian agar tidak lurus tegak.
+        //   - new Vector2(Mathf.Sin(sudut), Mathf.Cos(sudut)).normalized: mengubah sudut menjadi vektor arah (x, y) berpanjang 1.
         private void Update()
         {
             if (SudahDiluncurkan)
@@ -92,8 +96,10 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: STABILISASI_KECEPATAN_FIXEDUPDATE]
-        // Setiap langkah fisika (FixedUpdate): menormalisasi arah lewat JagaArahAman() dan mengunci besar kecepatan
-        // dengan Mathf.Clamp(kecepatanSaatIni, kecepatanMinimum, kecepatanMaksimum) ke Rigidbody2D.velocity.
+        // ALUR DATA: Membaca tubuhFisika.velocity -> mengoreksi arah lewat JagaArahAman() -> menulis balik ke Rigidbody2D.velocity.
+        // FUNGSI MATH:
+        //   - sqrMagnitude < 0.001f: cek cepat apakah bola hampir berhenti (menghindari operasi akar).
+        //   - Mathf.Clamp(kecepatanSaatIni, kecepatanMinimum, kecepatanMaksimum): mengunci laju bola agar stabil & anti-tunneling.
         private void FixedUpdate()
         {
             if (!SudahDiluncurkan || tubuhFisika == null)
@@ -113,10 +119,13 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: LOGIKA_PANTULAN_COLLISION]
-        // Menangani 3 jenis tabrakan padat (OnCollisionEnter2D):
-        // 1. Pemukul: hitung titik sentuh relatif (-1..+1) -> sudut pantul ±62° (Mathf.Sin/Cos) + naikkan kecepatan sedikit.
-        // 2. Pelindung Bawah: pastikan bola memantul ke atas (arah.y positif) dan putar SFX pantul pelindung.
-        // 3. Dinding/Balok: pastikan arah pantul aman (tidak datar/tegak murni) dan putar SFX dinding.
+        // ALUR DATA:
+        //   - MENERIMA data tabrakan (Collision2D) dari fisika Unity -> memeriksa apakah mengenai PengendaliPemukul, PengendaliPelindungBawah, atau Dinding.
+        //   - MENGIRIM pemicu bunyi ke PengelolaSuara.Instansi (PutarPantulPemukul / PutarPantulPelindung / PutarPantulDinding).
+        // FUNGSI MATH:
+        //   - faktorSentuh = Mathf.Clamp(selisihX / Mathf.Max(0.1f, SetengahLebar), -1f, 1f): mengubah jarak titik sentuh menjadi rasio -1 (tepi kiri) s.d. +1 (tepi kanan).
+        //   - Mathf.Sin(sudutPantulRad) & Mathf.Cos(sudutPantulRad): mengubah sudut pantul (±62°) menjadi vektor arah pantul 2D.
+        //   - Mathf.Clamp(kecepatanSaatIni + tambahan, min, maks): menaikkan kecepatan bertahap tanpa melewati batas maksimum.
         private void OnCollisionEnter2D(Collision2D tabrakan)
         {
             if (!SudahDiluncurkan || tubuhFisika == null)
@@ -244,8 +253,11 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: ANTI_PANTULAN_DATAR_TEGAK]
-        // Memeriksa komponen Y dan X memakai Mathf.Abs; bila terlalu kecil, mendorong arah dengan sedikit variasi acak (Random.Range)
-        // lalu menormalisasi vektor kembali agar bola tidak pernah terjebak memantul horizontal/vertikal murni.
+        // ALUR DATA: Menerima vektor arah mentah dari FixedUpdate/OnCollisionEnter2D/Luncurkan -> mengembalikan vektor arah aman berpanjang 1.
+        // FUNGSI MATH:
+        //   - Mathf.Abs(arah.y) < rasioTegakMinimum: mendeteksi arah terlalu mendatar (kiri-kanan saja), lalu mendorong Y dengan Random.Range.
+        //   - Mathf.Abs(arah.x) < rasioMendatarMinimum: mendeteksi arah terlalu tegak (atas-bawah saja), lalu mendorong X dengan Random.Range.
+        //   - dir.normalized: menyamakan panjang vektor menjadi 1 agar besar kecepatan murni dikendalikan oleh kecepatanSaatIni.
         private Vector2 JagaArahAman(Vector2 arah)
         {
             if (arah.sqrMagnitude < 0.001f)

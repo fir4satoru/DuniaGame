@@ -174,8 +174,9 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: MULAI_DARI_MENU_UTAMA]
-        // Dipanggil PengelolaAntarmuka saat pemain klik MULAI PERMAINAN atau TINGKAT 1/2/3:
-        // Membatasi indeks dengan Mathf.Clamp, memutar musik permainan, mengaktifkan pemukul, lalu memulai permainan baru.
+        // ALUR DATA: Menerima indeksTingkat (0/1/2) dari PengelolaAntarmuka (tombol MULAI / TINGKAT 1-3)
+        //            -> menyimpannya ke IndeksTingkatAwal -> memanggil PengelolaSuara.PutarMusikPermainan() -> menjalankan MulaiPermainanBaru().
+        // FUNGSI MATH: Mathf.Clamp(indeks, 0, batasMaks) mencegah indeks array keluar batas (IndexOutOfRangeException).
         public void MulaiDariMenuUtama(int indeksTingkat)
         {
             int batasMaks = daftarTingkat != null && daftarTingkat.Length > 0 ? daftarTingkat.Length - 1 : 0;
@@ -196,7 +197,9 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: MULAI_PERMAINAN_BARU]
-        // Mereset Time.timeScale ke 1f, membersihkan sisa ronde, mereset skor ke 0 dan nyawa ke 3 (Mathf.Max), lalu memuat tingkat terpilih.
+        // ALUR DATA: Mengatur SkorSaatIni = 0 & NyawaSaatIni = 3 -> MENGIRIM DATA ke PengelolaAntarmuka lewat event SaatSkorBerubah & SaatNyawaBerubah
+        //            -> lalu memanggil MuatTingkat() untuk membangun grid balok dan bola.
+        // FUNGSI MATH: Mathf.Max(1, nyawaAwal) menjamin pemain selalu mulai dengan minimal 1 nyawa; Mathf.Clamp() mengunci indeks tingkat.
         public void MulaiPermainanBaru()
         {
             Time.timeScale = 1f;
@@ -339,7 +342,11 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: BANGUN_GRID_BALOK]
-        // Membaca barisPola dari KonfigurasiTingkat, menghitung posisi X simetris di tengah layar, lalu memunculkan tiap Balok via Instantiate().
+        // ALUR DATA: MENGAMBIL DATA pola & ukuran dari aset KonfigurasiTingkat -> memunculkan prefab Balok via Instantiate()
+        //            -> MENGIRIM DATA jenis, skor, ukuran, dan referensi PengelolaPermainan ke tiap Balok lewat Balok.Inisialisasi().
+        // FUNGSI MATH:
+        //   - Mathf.Max(1, konfigurasi.jumlahKolom) mencegah jumlah kolom bernilai 0/negatif.
+        //   - posisiAwalX = -lebarTotal * 0.5f + lebarBalok * 0.5f menghitung titik kiri awal agar seluruh baris balok simetris tepat di tengah X = 0.
         private void BangunSusunanBalok(KonfigurasiTingkat konfigurasi)
         {
             sisaBalok = 0;
@@ -380,7 +387,8 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: MUNCULKAN_BOLA_UTAMA]
-        // Memunculkan 1 bola baru dari cetakanBola, mengatur kecepatan sesuai tingkat aktif, lalu menempelkannya di atas pemukul.
+        // ALUR DATA: MENGAMBIL posisi awal bola dari PengendaliPemukul.AmbilPosisiAwalBola() dan data kecepatan dari KonfigurasiTingkat
+        //            -> MENGIRIM DATA kecepatan & referensi pemukul ke PengendaliBola (AturKecepatan & TempelKePemukul).
         private void MunculkanBolaDiPemukul(KonfigurasiTingkat konfigurasi)
         {
             if (cetakanBola == null || pemukul == null)
@@ -401,8 +409,9 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: TANGANI_BALOK_HANCUR]
-        // Dipanggil oleh Balok tepat satu kali (anti double-hit):
-        // Mengurangi sisaBalok, menambah skor, memutar SFX, menjatuhkan item penguat bila balok khusus, dan mengecek kondisi menang.
+        // ALUR DATA: MENERIMA DATA laporan dari Balok.Hancurkan() (referensi balok, jenis, nilaiSkor, posisi)
+        //            -> mengirim tambahan skor ke TambahSkor() -> memanggil PengelolaSuara -> memunculkan ItemPenguat bila balok khusus.
+        // FUNGSI MATH: Mathf.Max(0, sisaBalok - 1) memastikan penghitung sisaBalok tidak pernah turun di bawah 0.
         public void TanganiBalokHancur(Balok balok, JenisBalok jenis, int nilaiSkor, Vector3 posisi)
         {
             if (StatusSaatIni != StatusPermainan.Bermain)
@@ -445,7 +454,7 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: TAMBAH_SKOR]
-        // Menambah SkorSaatIni dan memicu event SaatSkorBerubah agar teks HUD langsung diperbarui.
+        // ALUR DATA: Menambah SkorSaatIni -> MENGIRIM DATA skor terbaru ke PengelolaAntarmuka.TanganiSkorBerubah() melalui event SaatSkorBerubah?.Invoke().
         private void TambahSkor(int tambahan)
         {
             if (tambahan <= 0)
@@ -507,9 +516,14 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: LOGIKA_BOLA_KEMBAR_TIGA]
-        // Menghasilkan TOTAL 3 bola aktif (bukan 3 bola tambahan):
-        // Menghitung kekurangan bola dengan Mathf.Max(0, 3 - daftarBolaAktif.Count), memutar arah gerak dengan PutarVektor (-25° & +25°),
-        // membatasi posisi X dengan Mathf.Clamp agar tidak menembus dinding, lalu langsung meluncurkannya.
+        // ALUR DATA: Dipanggil saat ItemPenguat tertangkap pemukul -> MENGAMBIL arah & posisi dari bolaSumber (PengendaliBola)
+        //            -> membuat 2 bola baru (total 3 bola aktif) dan MENGIRIM arah luncur ke PengendaliBola.LuncurkanLangsung().
+        // FUNGSI MATH:
+        //   - Mathf.Max(0, 3 - daftarBolaAktif.Count): menghitung kekurangan bola agar total tidak pernah melebihi 3.
+        //   - sqrMagnitude < 0.01f: cek cepat panjang vektor kuadrat tanpa akar (lebih ringan daripada magnitude).
+        //   - PutarVektor(arahDasar, ±25°).normalized: memutar arah bola lalu menormalisasi panjang vektor menjadi 1.
+        //   - Mathf.Abs(arah.y) < 0.3f: mencegah arah bola baru terlalu datar secara horizontal.
+        //   - Mathf.Clamp(posisiMuncul.x, ...): memastikan bola baru tidak muncul di luar dinding BatasArena.
         private void AktifkanBolaKembarTiga()
         {
             daftarBolaAktif.RemoveAll(b => b == null);
@@ -604,7 +618,11 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: TIMER_PELINDUNG_BAWAH]
-        // Menghitung mundur sisa waktu memakai Time.deltaTime dan Mathf.CeilToInt, lalu mengirim event ke HUD hanya saat angkanya berubah.
+        // ALUR DATA: Mengaktifkan PengendaliPelindungBawah.AturAktif(true) -> setiap detik MENGIRIM sisa waktu ke PengelolaAntarmuka.TanganiStatusPelindungBerubah()
+        //            melalui event SaatStatusPelindungBerubah -> mematikan pelindung otomatis saat sisaWaktu habis.
+        // FUNGSI MATH & WAKTU:
+        //   - Mathf.CeilToInt(sisaWaktu): membulatkan sisa detik ke atas (misal 7.2 detik -> tampil "8 dtk") agar angka HUD rapi.
+        //   - Time.deltaTime: durasi 1 frame (detik) agar hitungan 8 detik akurat di semua kecepatan FPS.
         private IEnumerator JalankanDurasiPelindungBawah(float durasi)
         {
             pelindungBawah.AturAktif(true);
@@ -630,10 +648,9 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: LOGIKA_BOLA_JATUH_DAN_NYAWA]
-        // Dipanggil ZonaJatuh saat sebuah bola keluar batas bawah:
-        // 1. Menghancurkan bola tersebut dan menghapusnya dari daftarBolaAktif.
-        // 2. Jika masih ada bola lain (daftarBolaAktif.Count > 0), nyawa TIDAK berkurang.
-        // 3. Jika seluruh bola habis, nyawa berkurang 1; jika masih > 0 munculkan bola baru, jika 0 masuk Game Over.
+        // ALUR DATA: MENERIMA laporan bola jatuh dari ZonaJatuh.OnTriggerEnter2D() -> jika seluruh bola aktif habis (Count == 0),
+        //            mengurangi NyawaSaatIni lalu MENGIRIM DATA nyawa baru ke PengelolaAntarmuka lewat event SaatNyawaBerubah.
+        // FUNGSI MATH: Mathf.Max(0, NyawaSaatIni - 1) memastikan nyawa tidak pernah bernilai minus.
         public void TanganiBolaJatuh(PengendaliBola bola)
         {
             daftarBolaAktif.Remove(bola);
@@ -785,7 +802,10 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: ROTASI_VEKTOR_2D]
-        // Memutar vektor 2D sebesar sudut derajat menggunakan rumus rotasi trigonometri (Mathf.Deg2Rad, Mathf.Cos, Mathf.Sin).
+        // ALUR DATA: Menerima vektor arah bola utama & sudut derajat (±25°) dari AktifkanBolaKembarTiga() -> mengembalikan vektor arah baru.
+        // FUNGSI MATH:
+        //   - Mathf.Deg2Rad: mengubah sudut derajat menjadi radian (karena Mathf.Cos/Sin wajib menerima radian).
+        //   - Rumus rotasi matriks 2D: x' = x*cos(θ) - y*sin(θ), y' = x*sin(θ) + y*cos(θ).
         private static Vector2 PutarVektor(Vector2 vektor, float derajat)
         {
             float radian = derajat * Mathf.Deg2Rad;

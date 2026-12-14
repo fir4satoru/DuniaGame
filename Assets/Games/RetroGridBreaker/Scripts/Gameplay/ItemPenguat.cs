@@ -104,7 +104,8 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: DETEKSI_TANGKAP_PEMUKUL]
-        // Dipanggil otomatis saat trigger kapsul menyentuh PengendaliPemukul: melapor ke PengelolaPermainan lalu menghancurkan diri.
+        // ALUR DATA: Saat trigger kapsul menyentuh PengendaliPemukul -> MENGIRIM DATA (this, jenisPenguat) ke PengelolaPermainan.TanganiPenguatTertangkap()
+        //            agar PengelolaPermainan mengaktifkan Bola Kembar Tiga atau Pelindung Bawah, lalu kapsul dihapus via Destroy().
         private void OnTriggerEnter2D(Collider2D objekLain)
         {
             if (sudahDipakai)
@@ -124,7 +125,8 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: PENGUAT_TERLEWAT]
-        // Dipanggil ZonaJatuh saat kapsul melewati batas bawah tanpa tertangkap; dihancurkan bersih tanpa mengurangi nyawa.
+        // ALUR DATA: Dipanggil oleh ZonaJatuh.OnTriggerEnter2D() -> melapor ke PengelolaPermainan.TanganiPenguatTerlewat() untuk hapus dari daftar aktif,
+        //            lalu kapsul dihapus via Destroy() tanpa mengurangi nyawa pemain.
         public void SaatTerlewatPemukul()
         {
             if (sudahDipakai)

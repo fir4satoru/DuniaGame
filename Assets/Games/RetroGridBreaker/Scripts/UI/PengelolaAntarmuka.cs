@@ -206,7 +206,8 @@ namespace RetroGridBreaker.Antarmuka
         }
 
         // [KEYWORD: SINKRONISASI_SLIDER_AUDIO]
-        // Menggunakan Slider.SetValueWithoutNotify() agar posisi slider mengikuti PengelolaSuara tanpa memicu ulang penyimpanan PlayerPrefs.
+        // ALUR DATA: MENGAMBIL nilai VolumeMusik & VolumeEfek dari PengelolaSuara.Instansi -> menampilkannya ke Slider & label "%" di UI.
+        // FUNGSI UNITY: Slider.SetValueWithoutNotify() mengubah posisi tuas slider tanpa memicu event onValueChanged (mencegah penyimpanan PlayerPrefs berulang).
         private void SelaraskanPenggeserSuara()
         {
             float musik = PengelolaSuara.Instansi != null ? PengelolaSuara.Instansi.VolumeMusik : 0.55f;
@@ -225,7 +226,8 @@ namespace RetroGridBreaker.Antarmuka
         }
 
         // [KEYWORD: PERUBAHAN_VOLUME_SLIDER]
-        // Meneruskan nilai slider langsung ke PengelolaSuara (AturVolumeMusik / AturVolumeEfek) dan memperbarui label "%".
+        // ALUR DATA: MENERIMA nilai float (0..1) dari Slider UI saat digeser pemain -> MENGIRIMkannya ke PengelolaSuara (AturVolumeMusik / AturVolumeEfek)
+        //            untuk langsung diterapkan ke AudioSource dan disimpan ke PlayerPrefs, lalu memperbarui teks persentase.
         private void SaatVolumeMusikDiubah(float nilai)
         {
             if (PengelolaSuara.Instansi != null)
@@ -245,7 +247,8 @@ namespace RetroGridBreaker.Antarmuka
         }
 
         // [KEYWORD: FORMAT_TEKS_VOLUME]
-        // Memakai Mathf.RoundToInt dan TMP_Text.SetText("{0}%", ...) untuk mengubah angka 0..1 menjadi 0%..100%.
+        // ALUR DATA: Menerima nilai 0..1 -> menampilkan persentase bulat "0%".."100%" ke teksNilaiVolumeMusik & teksNilaiVolumeEfek.
+        // FUNGSI MATH & TMP: Mathf.RoundToInt(x * 100f) membulatkan angka desimal ke bilangan bulat terdekat; TMP_Text.SetText() hemat alokasi memori.
         private void PerbaruiTeksPersenVolume(float musik, float efek)
         {
             if (teksNilaiVolumeMusik != null)
@@ -259,7 +262,8 @@ namespace RetroGridBreaker.Antarmuka
         }
 
         // [KEYWORD: HANDLER_EVENT_HUD]
-        // Seluruh pembaruan teks HUD memakai TMP_Text.SetText() secara event-driven (hanya dijalankan saat skor/nyawa/tingkat/timer berubah).
+        // ALUR DATA: MENERIMA DATA kiriman event dari PengelolaPermainan (SaatSkorBerubah, SaatNyawaBerubah, SaatTingkatBerubah, SaatStatusPelindungBerubah)
+        //            -> menampilkannya langsung ke TMP_Text di HUD memakai SetText() (event-driven, nol alokasi di Update).
         private void TanganiSkorBerubah(int skorBaru)
         {
             if (teksSkor != null)
@@ -380,7 +384,8 @@ namespace RetroGridBreaker.Antarmuka
         }
 
         // [KEYWORD: AKSI_TOMBOL_NAVIGASI]
-        // Kumpulan fungsi aksi tombol yang meneruskan perintah pemain ke PengelolaPermainan atau berpindah antar panel.
+        // ALUR DATA: MENERIMA klik tombol dari pemain -> MENGIRIM perintah aksi ke PengelolaPermainan.Instansi
+        //            (MulaiDariMenuUtama, JedaPermainan, LanjutkanPermainan, UlangiPermainan, LanjutKeTingkatBerikutnya, KembaliKeMenuUtama).
         private void SaatMulaiDitekan()
         {
             SaatPilihTingkatDitekan(0);

@@ -61,11 +61,15 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: KONTROL_INPUT_PEMUKUL]
-        // Loop per frame (Update):
-        // 1. Berhenti bila StatusSaatIni != Bermain atau Time.timeScale <= 0 (saat jeda/menu).
-        // 2. Membaca Input.GetAxisRaw("Horizontal") (A/D & Panah); jika ditekan, papan ketik diprioritaskan dan tetikus dimatikan.
-        // 3. Jika papan ketik diam dan tetikus digeser melewati ambang, ubah Input.mousePosition ke dunia lewat ScreenToWorldPoint.
-        // 4. Batasi posisi X lewat batasArena.BatasiPosisiPemukulX (Mathf.Clamp).
+        // ALUR DATA:
+        //   - MENGAMBIL status bermain dari PengelolaPermainan.Instansi.StatusSaatIni.
+        //   - MENGAMBIL masukan pemain dari papan ketik (Input.GetAxisRaw) atau tetikus (Input.mousePosition -> ScreenToWorldPoint).
+        //   - MENGIRIM tujuanX ke BatasArena.BatasiPosisiPemukulX() lalu menerapkannya ke transform.position pemukul.
+        // FUNGSI MATH & UNITY:
+        //   - Mathf.Abs(x): mengambil nilai positif untuk mengecek apakah tombol ditekan atau mouse digeser melewati ambang.
+        //   - Time.deltaTime: menyamakan kecepatan gerak pemukul di semua FPS.
+        //   - Mathf.Clamp(Input.mousePosition.x, 0f, Screen.width): menjaga kursor tetap di dalam lebar layar sebelum dikonversi.
+        //   - kameraUtama.ScreenToWorldPoint(): mengubah posisi piksel layar menjadi koordinat dunia 2D Unity.
         private void Update()
         {
             if (PengelolaPermainan.Instansi != null && PengelolaPermainan.Instansi.StatusSaatIni != StatusPermainan.Bermain)

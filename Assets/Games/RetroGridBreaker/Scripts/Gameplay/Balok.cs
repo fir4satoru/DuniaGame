@@ -44,7 +44,8 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: INISIALISASI_BALOK]
-        // Dipanggil PengelolaPermainan saat menyusun grid tingkat: menetapkan jenis, poin skor, ukuran sel, dan visual balok.
+        // ALUR DATA: MENERIMA DATA jenis, skor, lebar, tinggi, dan referensi PengelolaPermainan dari PengelolaPermainan.BangunSusunanBalok()
+        //            -> meneruskannya ke TerapkanTampilan() agar warna & ukuran balok sesuai KonfigurasiTingkat.
         public void Inisialisasi(JenisBalok jenis, int skor, float lebar, float tinggi, PengelolaPermainan pengelola)
         {
             jenisBalok = jenis;
@@ -129,7 +130,8 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: HANCURKAN_BALOK_ANTI_DOUBLE_HIT]
-        // Mengunci flag sudahHancur, langsung mematikan collider & sprite, melapor ke PengelolaPermainan, lalu memanggil Destroy().
+        // ALUR DATA: Setelah ditabrak PengendaliBola -> mematikan collider & sprite -> MENGIRIM DATA (balok, jenisBalok, nilaiSkor, transform.position)
+        //            ke PengelolaPermainan.TanganiBalokHancur() untuk menambah skor & menjatuhkan ItemPenguat, lalu memanggil Destroy().
         private void Hancurkan()
         {
             if (sudahHancur)

@@ -19,9 +19,9 @@ namespace RetroGridBreaker.Permainan
         }
 
         // [KEYWORD: DETEKSI_OBJEK_JATUH]
-        // Dipanggil otomatis Unity (OnTriggerEnter2D):
-        // 1. Jika objek adalah PengendaliBola -> lapor ke PengelolaPermainan.TanganiBolaJatuh(bola).
-        // 2. Jika objek adalah ItemPenguat -> panggil penguat.SaatTerlewatPemukul() (dihancurkan tanpa mengurangi nyawa).
+        // ALUR DATA (OnTriggerEnter2D):
+        //   - Jika objekLain memiliki PengendaliBola -> MENGIRIM referensi bola ke PengelolaPermainan.TanganiBolaJatuh(bola) untuk evaluasi nyawa.
+        //   - Jika objekLain memiliki ItemPenguat -> memanggil penguat.SaatTerlewatPemukul() agar dihapus tanpa mengurangi nyawa.
         private void OnTriggerEnter2D(Collider2D objekLain)
         {
             PengendaliBola bola = objekLain.GetComponent<PengendaliBola>();
