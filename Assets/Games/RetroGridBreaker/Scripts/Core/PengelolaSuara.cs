@@ -100,7 +100,9 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: MUAT_VOLUME_PLAYERPREFS]
-        // Membaca volume musik dan efek dari PlayerPrefs.GetFloat lalu membatasinya dengan Mathf.Clamp01 (rentang 0..1).
+        // ALUR DATA: Mengambil data float dari memori perangkat (PlayerPrefs) -> menyimpannya ke properti VolumeMusik & VolumeEfek
+        //            -> nanti dibaca oleh PengelolaAntarmuka.SelaraskanPenggeserSuara() untuk mengatur posisi slider UI.
+        // FUNGSI MATH: Mathf.Clamp01(x) mengunci angka agar selalu berada di rentang 0.0 (senyap) sampai 1.0 (penuh).
         private void MuatPengaturanVolume()
         {
             VolumeMusik = Mathf.Clamp01(PlayerPrefs.GetFloat(KunciVolumeMusik, volumeMusikBawaan));
@@ -109,7 +111,7 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: TERAPKAN_VOLUME]
-        // Menyalin nilai VolumeMusik dan VolumeEfek langsung ke properti .volume milik masing-masing AudioSource.
+        // ALUR DATA: Mengirim nilai VolumeMusik & VolumeEfek dari skrip ini -> ke komponen Unity AudioSource (.volume).
         private void TerapkanVolume()
         {
             if (sumberMusik != null)
@@ -123,8 +125,9 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: ATUR_VOLUME_MUSIK]
-        // Dipanggil oleh slider Volume Musik di PengelolaAntarmuka:
-        // Membatasi nilai dengan Mathf.Clamp01 (0..1), menerapkan langsung ke sumberMusik, dan menyimpannya via PlayerPrefs.Save().
+        // ALUR DATA: Menerima nilai float (0..1) dari Slider di PengelolaAntarmuka.SaatVolumeMusikDiubah()
+        //            -> diterapkan ke AudioSource sumberMusik -> disimpan permanen ke PlayerPrefs (memori perangkat).
+        // FUNGSI MATH: Mathf.Clamp01(nilai) mencegah nilai volume keluar dari batas 0.0 sampai 1.0.
         public void AturVolumeMusik(float nilai)
         {
             VolumeMusik = Mathf.Clamp01(nilai);
@@ -134,8 +137,9 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: ATUR_VOLUME_EFEK]
-        // Dipanggil oleh slider Volume Efek Suara di PengelolaAntarmuka:
-        // Membatasi nilai dengan Mathf.Clamp01 (0..1), menerapkan langsung ke sumberEfek, dan menyimpannya via PlayerPrefs.Save().
+        // ALUR DATA: Menerima nilai float (0..1) dari Slider di PengelolaAntarmuka.SaatVolumeEfekDiubah()
+        //            -> diterapkan ke AudioSource sumberEfek -> disimpan permanen ke PlayerPrefs.
+        // FUNGSI MATH: Mathf.Clamp01(nilai) menjaga agar volume efek selalu di rentang aman 0.0..1.0.
         public void AturVolumeEfek(float nilai)
         {
             VolumeEfek = Mathf.Clamp01(nilai);
@@ -186,8 +190,8 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: PUTAR_SFX_ONESHOT]
-        // Memutar klip efek suara dengan AudioSource.PlayOneShot (memungkinkan beberapa SFX berbunyi bersamaan).
-        // skalaVolume dibatasi dengan Mathf.Clamp01 agar tidak melebihi batas aman 0..1.
+        // ALUR DATA: Menerima AudioClip dari fungsi Putar*() -> mengirimkannya ke AudioSource.PlayOneShot() agar bunyi SFX dapat bertumpuk tanpa saling memotong.
+        // FUNGSI MATH: Mathf.Clamp01(skalaVolume) memastikan pengali volume efek tetap di rentang 0..1.
         private void PutarEfek(AudioClip klip, float skalaVolume = 1f)
         {
             if (sumberEfek == null || klip == null || VolumeEfek <= 0.001f)

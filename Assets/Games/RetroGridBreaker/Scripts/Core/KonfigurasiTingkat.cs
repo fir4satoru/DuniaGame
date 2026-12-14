@@ -60,7 +60,8 @@ namespace RetroGridBreaker.Inti
         public static readonly Color TerracottaAksen  = UbahKodeWarna("#A14016");
 
         // [KEYWORD: KONVERSI_HEX_KE_COLOR]
-        // Menggunakan ColorUtility.TryParseHtmlString untuk mengubah string kode warna "#RRGGBB" menjadi struct Color Unity.
+        // ALUR DATA: Menerima string kodeHex dari field PaletRetro -> mengembalikan Color Unity ke pemanggil (Balok, ItemPenguat, PengendaliPelindungBawah).
+        // FUNGSI UNITY: ColorUtility.TryParseHtmlString() memecah kode "#RRGGBB" menjadi komponen warna merah-hijau-biru (RGBA) Unity.
         private static Color UbahKodeWarna(string kodeHex)
         {
             if (ColorUtility.TryParseHtmlString(kodeHex, out Color hasil))
@@ -150,8 +151,9 @@ namespace RetroGridBreaker.Inti
         };
 
         // [KEYWORD: AMBIL_JENIS_BALOK]
-        // Membaca karakter pada baris dan kolom tertentu di barisPola lalu menerjemahkannya ke enum JenisBalok.
-        // Menggunakan char.ToUpperInvariant agar kode huruf tetap terbaca baik huruf besar maupun kecil.
+        // ALUR DATA: Dipanggil oleh PengelolaPermainan.BangunSusunanBalok() -> membaca array barisPola pada aset Tingkat_01..03.asset
+        //            -> mengembalikan enum JenisBalok ke PengelolaPermainan untuk diteruskan ke Balok.Inisialisasi().
+        // FUNGSI C#: char.ToUpperInvariant() menyamakan huruf kecil/besar agar kode 'b'/'B' tetap dikenali konsisten.
         public JenisBalok AmbilJenisBalok(int baris, int kolom)
         {
             if (barisPola == null || baris < 0 || baris >= barisPola.Length)
@@ -182,7 +184,7 @@ namespace RetroGridBreaker.Inti
         }
 
         // [KEYWORD: AMBIL_SKOR_BALOK]
-        // Mengembalikan poin skor sesuai JenisBalok (dipanggil PengelolaPermainan saat menyusun tiap Balok).
+        // ALUR DATA: Dipanggil oleh PengelolaPermainan.BangunSusunanBalok() -> mengirim angka poin (100/150/300) ke Balok.Inisialisasi().
         public int AmbilSkorUntukJenis(JenisBalok jenis)
         {
             switch (jenis)

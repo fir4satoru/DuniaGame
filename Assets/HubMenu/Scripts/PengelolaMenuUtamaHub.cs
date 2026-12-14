@@ -80,8 +80,9 @@ namespace DuniaGame.HubMenu
         }
 
         // [KEYWORD: BUKA_SCENE_GAME_AMAN]
-        // Mereset Time.timeScale = 1f, mengecek ketersediaan scene memakai Application.CanStreamedLevelBeLoaded(),
-        // lalu memuatnya dengan SceneManager.LoadScene(); jika belum terdaftar, memunculkan pesan ramah tanpa error.
+        // ALUR DATA: MENERIMA klik tombol kartu game dari pemain -> mengecek Build Settings lewat Application.CanStreamedLevelBeLoaded()
+        //            -> bila tersedia, mengirim perpindahan scene ke Unity via SceneManager.LoadScene() menuju game tujuan (Tiki Ball Zone / Vintage Bakery / Lobo Run / Grid Breaker).
+        //            -> bila belum terdaftar, mengirim pesan panduan ke TampilkanPesan() agar game tidak error/crash.
         public void BukaPermainan(string judulGame, string namaAdegan, string namaAdeganCadangan = null)
         {
             Time.timeScale = 1f;

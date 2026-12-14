@@ -31,8 +31,9 @@ namespace RetroGridBreaker.Permainan
         public float BatasBawahDalam => batasBawahDalam;
 
         // [KEYWORD: CLAMP_POSISI_PEMUKUL]
-        // Membatasi posisi X pemukul memakai Mathf.Clamp(posisiTujuanX, batasMin, batasMaks)
-        // dengan memperhitungkan setengah lebar pemukul dan jarak aman agar tepi pemukul tidak menembus dinding.
+        // ALUR DATA: Menerima posisiTujuanX & setengahLebarPemukul dari PengendaliPemukul.Update()
+        //            -> menghitung batas kiri/kanan berdasarkan BoxCollider2D dinding -> mengembalikan koordinat X aman ke PengendaliPemukul.
+        // FUNGSI MATH: Mathf.Clamp(posisiTujuanX, batasMin, batasMaks) menjepit nilai X agar tidak pernah lebih kecil dari batasMin atau lebih besar dari batasMaks.
         public float BatasiPosisiPemukulX(float posisiTujuanX, float setengahLebarPemukul, float jarakAman = 0.04f)
         {
             float batasMin = BatasKiriDalam + setengahLebarPemukul + jarakAman;
