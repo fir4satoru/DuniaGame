@@ -23,16 +23,16 @@ Project game 2D berbasis Unity yang dikembangkan bersama oleh tim 4 orang. Repo 
 
 | No | Judul Game | Genre | Pembuat |
 |---|---|---|---|
-| 1 | - | - | Abiyyu Rasya Raihan |
-| 2 | - | - | Alya Yumna Atiqoh Wibowo |
-| 3 | - | - | Ainindra Sasmita Ayu |
+| 1 | Grid Breaker |  | Abiyyu Rasya Raihan |
+| 2 | Lobo Run | Top Down Arcade 2D | Alya Yumna Atiqoh Wibowo |
+| 3 | Vintage Bakery | Bakery Vintage 1950s | Ainindra Sasmita Ayu |
 | 4 | Tiki Ball Zone | Puzzle Shooter (bergaya Zuma) | Isfira Nurul Aini |
 
 ## Anggota Tim
 
 | No | Nama | NIM | Kelas | GitHub |
 |---|---|---|---|---|
-| 1 | Abiyyu Rasya Raihan | V3425001 | C | - |
-| 2 | Alya Yumna Atiqoh Wibowo | V3425003 | C | - |
-| 3 | Ainindra Sasmita Ayu | V3425045 | C | - |
+| 1 | Abiyyu Rasya Raihan | V3425001 | C | [@biuuu1](https://github.com/biuuu1) |
+| 2 | Alya Yumna Atiqoh Wibowo | V3425003 | C | [@yumna-sketch](https://github.com/yumna-sketch) |
+| 3 | Ainindra Sasmita Ayu | V3425045 | C | [@sasmitaayuainindra-blip](https://github.com/sasmitaayuainindra-blip) |
 | 4 | Isfira Nurul Aini | V3425088 | C | [@fir4satoru](https://github.com/fir4satoru) |
