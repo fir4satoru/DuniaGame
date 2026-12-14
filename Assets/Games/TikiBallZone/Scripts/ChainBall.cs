@@ -9,6 +9,8 @@ namespace TikiBallZone
         public float distance;
         public float visualDistance;
         public SpriteRenderer sr;
+        public Sprite glowSprite;
+        public GameObject popBurstPrefab;
 
         Vector3 _baseScale;
         Vector2 _impactOffset;
@@ -53,7 +55,7 @@ namespace TikiBallZone
             if (_popping) return;
             _popping = true;
             _popT = 0f;
-            PopBurst.Spawn(transform.position, ZumaArt.BallColors[Mathf.Clamp(color, 0, ZumaArt.BallColors.Length - 1)]);
+            PopBurst.Spawn(transform.position, ZumaArt.BallColors[Mathf.Clamp(color, 0, ZumaArt.BallColors.Length - 1)], glowSprite, popBurstPrefab);
         }
 
         void Update()

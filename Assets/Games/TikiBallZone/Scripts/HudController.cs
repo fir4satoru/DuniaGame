@@ -39,6 +39,17 @@ namespace TikiBallZone
         public GameManager gameManager;
         public GameMenu gameMenu;
 
+        [Header("Assets (Sprites)")]
+        public Sprite frameSprite;
+        public Sprite panelSprite;
+        public Sprite panelSmallSprite;
+        public Sprite gemSprite;
+        public Sprite discSprite;
+        public Sprite ringSprite;
+        public Sprite iconPlaySprite;
+        public Sprite iconRestartSprite;
+        public Sprite iconQuitSprite;
+
         Text _scoreText;
         Text _bestText;
         Text _hintText;
@@ -134,12 +145,12 @@ namespace TikiBallZone
             var root = (RectTransform)transform;
 
             // 1. Frame layar halus
-            var frame = EnsureImg(root, "Frame", ZumaArt.Frame, new Color(0.98f, 0.98f, 0.93f, 0.92f));
+            var frame = EnsureImg(root, "Frame", frameSprite != null ? frameSprite : ZumaArt.Frame, new Color(0.98f, 0.98f, 0.93f, 0.92f));
             Anchor(frame.rectTransform, Vector2.zero, Vector2.one);
             frame.type = Image.Type.Sliced;
 
             // 2. TopBar ramping tanpa badge level
-            var bar = EnsureImg(root, "TopBar", ZumaArt.Panel, new Color(0.86f, 0.84f, 0.78f, 0.96f));
+            var bar = EnsureImg(root, "TopBar", panelSprite != null ? panelSprite : ZumaArt.Panel, new Color(0.86f, 0.84f, 0.78f, 0.96f));
             Anchor(bar.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(28f, -110f), new Vector2(-28f, -14f));
 
             // Nyawa (3 permata di kiri)
@@ -158,7 +169,7 @@ namespace TikiBallZone
             _lives = new Image[3];
             for (int i = 0; i < 3; i++)
             {
-                var life = EnsureImg(livesRoot, "Life" + i, ZumaArt.Gem, Color.white);
+                var life = EnsureImg(livesRoot, "Life" + i, gemSprite != null ? gemSprite : ZumaArt.Gem, Color.white);
                 Anchor(life.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
                 life.rectTransform.sizeDelta = new Vector2(40f, 40f);
                 life.rectTransform.anchoredPosition = new Vector2((i - 1) * 48f, 0f);
@@ -166,7 +177,7 @@ namespace TikiBallZone
             }
 
             // Papan Skor (tengah)
-            var scorePlate = EnsureImg(bar.transform, "ScorePlate", ZumaArt.PanelSmall, new Color(0.75f, 0.72f, 0.66f, 0.96f));
+            var scorePlate = EnsureImg(bar.transform, "ScorePlate", panelSmallSprite != null ? panelSmallSprite : ZumaArt.PanelSmall, new Color(0.75f, 0.72f, 0.66f, 0.96f));
             Anchor(scorePlate.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             scorePlate.rectTransform.sizeDelta = new Vector2(390f, 82f);
             scorePlate.rectTransform.anchoredPosition = Vector2.zero;
@@ -213,7 +224,7 @@ namespace TikiBallZone
             _bannerGroup = banner.GetComponent<CanvasGroup>();
             if (_bannerGroup == null) _bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
 
-            var panel = EnsureImg(banner.transform, "BannerPanel", ZumaArt.Panel, new Color(0.19f, 0.135f, 0.085f, 0.98f));
+            var panel = EnsureImg(banner.transform, "BannerPanel", panelSprite != null ? panelSprite : ZumaArt.Panel, new Color(0.19f, 0.135f, 0.085f, 0.98f));
             Anchor(panel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             panel.rectTransform.sizeDelta = new Vector2(880f, 380f);
             _bannerPanel = panel.rectTransform;
@@ -239,7 +250,7 @@ namespace TikiBallZone
             _pauseGroup = overlay.GetComponent<CanvasGroup>();
             if (_pauseGroup == null) _pauseGroup = overlay.gameObject.AddComponent<CanvasGroup>();
 
-            var panel = EnsureImg(overlay.transform, "Panel", ZumaArt.Panel, new Color(0.16f, 0.115f, 0.075f, 0.99f));
+            var panel = EnsureImg(overlay.transform, "Panel", panelSprite != null ? panelSprite : ZumaArt.Panel, new Color(0.16f, 0.115f, 0.075f, 0.99f));
             Anchor(panel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             panel.rectTransform.sizeDelta = new Vector2(820f, 500f);
             _pausePanel = panel.rectTransform;
@@ -255,9 +266,9 @@ namespace TikiBallZone
             sub.rectTransform.sizeDelta = new Vector2(720f, 34f);
             sub.rectTransform.anchoredPosition = new Vector2(0f, 108f);
 
-            EnsureIconButton(panel.transform, "ResumeButton", ZumaArt.IconPlay, new Vector2(-195f, -14f), 146f, Resume);
-            EnsureIconButton(panel.transform, "RestartButton", ZumaArt.IconRestart, new Vector2(0f, -14f), 146f, Restart);
-            EnsureIconButton(panel.transform, "QuitButton", ZumaArt.IconQuit, new Vector2(195f, -14f), 146f, Quit);
+            EnsureIconButton(panel.transform, "ResumeButton", iconPlaySprite != null ? iconPlaySprite : ZumaArt.IconPlay, new Vector2(-195f, -14f), 146f, Resume);
+            EnsureIconButton(panel.transform, "RestartButton", iconRestartSprite != null ? iconRestartSprite : ZumaArt.IconRestart, new Vector2(0f, -14f), 146f, Restart);
+            EnsureIconButton(panel.transform, "QuitButton", iconQuitSprite != null ? iconQuitSprite : ZumaArt.IconQuit, new Vector2(195f, -14f), 146f, Quit);
 
             var foot = EnsureLabel(panel.transform, "PauseFoot", "ESC / P UNTUK LANJUT", 17,
                 new Color(0.90f, 0.86f, 0.72f, 0.60f), TextAnchor.MiddleCenter);
@@ -395,7 +406,7 @@ namespace TikiBallZone
 
         Button EnsureButton(Transform parent, string name, string text, Vector2 pos, Vector2 size, System.Action action)
         {
-            var img = EnsureImg(parent, name, ZumaArt.PanelSmall, Wood, true);
+            var img = EnsureImg(parent, name, panelSmallSprite != null ? panelSmallSprite : ZumaArt.PanelSmall, Wood, true);
             Anchor(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             img.rectTransform.sizeDelta = size;
             img.rectTransform.anchoredPosition = pos;
@@ -423,7 +434,7 @@ namespace TikiBallZone
 
         Button EnsureIconButton(Transform parent, string name, Sprite icon, Vector2 pos, float diameter, System.Action action)
         {
-            var ring = EnsureImg(parent, name, ZumaArt.Ring, Color.white, true);
+            var ring = EnsureImg(parent, name, ringSprite != null ? ringSprite : ZumaArt.Ring, Color.white, true);
             Anchor(ring.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             ring.rectTransform.sizeDelta = new Vector2(diameter, diameter);
             ring.rectTransform.anchoredPosition = pos;
@@ -444,10 +455,10 @@ namespace TikiBallZone
 
             if (ring.GetComponent<UIButtonFX>() == null) ring.gameObject.AddComponent<UIButtonFX>();
 
-            var fill = EnsureImg(ring.transform, "Fill", ZumaArt.Disc, new Color(0.135f, 0.100f, 0.062f, 1f));
+            var fill = EnsureImg(ring.transform, "Fill", discSprite != null ? discSprite : ZumaArt.Disc, new Color(0.135f, 0.100f, 0.062f, 1f));
             Anchor(fill.rectTransform, Vector2.zero, Vector2.one, new Vector2(7f, 7f), new Vector2(-7f, -7f));
 
-            var gloss = EnsureImg(ring.transform, "Gloss", ZumaArt.Disc, new Color(1f, 0.88f, 0.55f, 0.10f));
+            var gloss = EnsureImg(ring.transform, "Gloss", discSprite != null ? discSprite : ZumaArt.Disc, new Color(1f, 0.88f, 0.55f, 0.10f));
             Anchor(gloss.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             gloss.rectTransform.sizeDelta = new Vector2(diameter * 0.54f, diameter * 0.30f);
             gloss.rectTransform.anchoredPosition = new Vector2(0f, diameter * 0.20f);
@@ -532,6 +543,7 @@ namespace TikiBallZone
         public void HideBanner()
         {
             if (_bannerGroup == null) return;
+            if (!Application.isPlaying) { SetBannerImmediate(false); return; }
             _bannerTargetAlpha = 0f;
             _bannerAutoHideTimer = -1f;
             _bannerGroup.blocksRaycasts = false;
@@ -561,6 +573,7 @@ namespace TikiBallZone
         public void HidePause()
         {
             if (_pauseGroup == null) return;
+            if (!Application.isPlaying) { SetPauseImmediate(false); return; }
             _pauseTargetAlpha = 0f;
             _pauseGroup.blocksRaycasts = false;
             _pauseGroup.interactable = false;

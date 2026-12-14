@@ -109,15 +109,16 @@ namespace TikiBallZone
         }
 
         /// <summary>Bangun atau perbarui visual jalur pada parent Track di Hierarchy.</summary>
-        public void BuildVisual(Transform trackRoot)
+        public void BuildVisual(Transform trackRoot, Material trackMat = null)
         {
-            ApplyLine(trackRoot, "TrackShadow", 0.98f, new Color(0.03f, 0.04f, 0.035f, 0.48f), 0);
-            ApplyLine(trackRoot, "TrackBorder", 0.84f, new Color(0.085f, 0.095f, 0.085f, 1f), 1);
-            ApplyLine(trackRoot, "TrackFill", 0.66f, new Color(0.205f, 0.240f, 0.210f, 1f), 2);
-            ApplyLine(trackRoot, "TrackInner", 0.28f, new Color(0.320f, 0.365f, 0.315f, 0.90f), 3);
+            Material mat = trackMat != null ? trackMat : ZumaArt.TrackMaterial;
+            ApplyLine(trackRoot, "TrackShadow", 0.98f, new Color(0.03f, 0.04f, 0.035f, 0.48f), 0, mat);
+            ApplyLine(trackRoot, "TrackBorder", 0.84f, new Color(0.085f, 0.095f, 0.085f, 1f), 1, mat);
+            ApplyLine(trackRoot, "TrackFill", 0.66f, new Color(0.205f, 0.240f, 0.210f, 1f), 2, mat);
+            ApplyLine(trackRoot, "TrackInner", 0.28f, new Color(0.320f, 0.365f, 0.315f, 0.90f), 3, mat);
         }
 
-        void ApplyLine(Transform parent, string name, float width, Color color, int order)
+        void ApplyLine(Transform parent, string name, float width, Color color, int order, Material mat)
         {
             Transform existing = parent.Find(name);
             GameObject go = existing != null ? existing.gameObject : new GameObject(name);
@@ -136,7 +137,7 @@ namespace TikiBallZone
             lr.endWidth = width;
             lr.numCapVertices = 12;
             lr.numCornerVertices = 8;
-            lr.sharedMaterial = ZumaArt.TrackMaterial;
+            lr.sharedMaterial = mat;
             lr.startColor = color;
             lr.endColor = color;
             lr.sortingOrder = order;

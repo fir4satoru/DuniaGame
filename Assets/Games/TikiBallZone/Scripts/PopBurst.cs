@@ -5,6 +5,9 @@ namespace TikiBallZone
     /// <summary>Efek percikan partikel lembut saat bola pecah.</summary>
     public class PopBurst : MonoBehaviour
     {
+        [Header("Assets")]
+        public Sprite glowSprite;
+
         struct Spark
         {
             public Transform tr;
@@ -17,24 +20,27 @@ namespace TikiBallZone
         Color _color;
         float _t;
 
-        public static void Spawn(Vector3 worldPos, Color color)
+        public static void Spawn(Vector3 worldPos, Color color, Sprite glow = null, GameObject prefab = null)
         {
-            var go = new GameObject("PopBurst");
-            go.transform.position = worldPos;
-            var burst = go.AddComponent<PopBurst>();
+            GameObject go = prefab != null ? Instantiate(prefab, worldPos, Quaternion.identity) : new GameObject("PopBurst");
+            if (prefab == null) go.transform.position = worldPos;
+            var burst = go.GetComponent<PopBurst>();
+            if (burst == null) burst = go.AddComponent<PopBurst>();
+            if (glow != null) burst.glowSprite = glow;
             burst.Init(color);
         }
 
         void Init(Color color)
         {
             _color = color;
+            Sprite spr = glowSprite != null ? glowSprite : ZumaArt.Glow;
             int count = 7;
             _sparks = new Spark[count];
             for (int i = 0; i < count; i++)
             {
                 float ang = (i / (float)count) * Mathf.PI * 2f + Random.Range(-0.35f, 0.35f);
                 float spd = Random.Range(1.4f, 2.8f);
-                var sr = ZumaArt.NewSprite(transform, "Spark" + i, ZumaArt.Glow, color, 20);
+                var sr = ZumaArt.NewSprite(transform, "Spark" + i, spr, color, 20);
                 float s = Random.Range(0.16f, 0.26f);
                 sr.transform.localScale = Vector3.one * s;
                 _sparks[i] = new Spark

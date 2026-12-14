@@ -44,3 +44,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1b2c3d4e5f640028000000000000207, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  glowSprite: {fileID: 21300000, guid: 144e28c87820732419cad60e46be7ca3, type: 3}
