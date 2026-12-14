@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      roti_gosong_0: 2338874605110123217
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

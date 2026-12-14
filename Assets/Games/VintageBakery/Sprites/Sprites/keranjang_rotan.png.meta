@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 296b1e88a635d804dbbcc03718220e72
+guid: 42867fc9b61f48140b5a70041559b31c
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -164,7 +164,9 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      keranjang_rotan_0: -2335880306598282297
+      keranjang_rotan_1: 6790130522529889738
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

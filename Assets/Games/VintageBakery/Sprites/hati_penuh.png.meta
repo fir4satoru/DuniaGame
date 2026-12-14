@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      hati_penuh_0: -9019456383448408100
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: f9f96fed5b6820b4c92cee6a2f361af9
+guid: 6faf1533a0c6e13458e0196b5b77625c
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      hati_penuh_0: -9019456383448408100
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

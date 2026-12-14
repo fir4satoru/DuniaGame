@@ -164,7 +164,9 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      keranjang_rotan_0: -2335880306598282297
+      keranjang_rotan_1: 6790130522529889738
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

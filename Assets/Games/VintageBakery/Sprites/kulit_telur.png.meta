@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      kulit_telur_0: 515181510125486779
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
