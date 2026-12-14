@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace TikiBallZone
 {
@@ -306,9 +306,9 @@ namespace TikiBallZone
             Time.timeScale = 1f;
         }
 
-        public int PickShooterColor()
+        public int PickShooterColor(int excludeColor = -1)
         {
-            return chain != null ? chain.PickShooterColor() : Random.Range(0, 4);
+            return chain != null ? chain.PickShooterColor(excludeColor) : Random.Range(0, 4);
         }
 
         public void Fire(Vector2 origin, Vector2 dir, int color)

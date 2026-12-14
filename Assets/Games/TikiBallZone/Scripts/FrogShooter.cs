@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace TikiBallZone
 {
@@ -39,6 +39,7 @@ namespace TikiBallZone
         float _cool;
         float _recoil;
         float _reloadScale = 1f;
+        float _nextScale = 1f;
 
         void OnEnable()
         {
@@ -166,8 +167,9 @@ namespace TikiBallZone
             if (game == null) return;
 
             _current = game.PickShooterColor();
-            _nextColor = game.PickShooterColor();
+            _nextColor = game.PickShooterColor(_current);
             _reloadScale = 1f;
+            _nextScale = 1f;
             RefreshBallColors();
         }
 
@@ -221,6 +223,13 @@ namespace TikiBallZone
                 if (loadedBall != null) loadedBall.transform.localScale = Vector3.one * (GameManager.BallD * s);
             }
 
+            if (_nextScale < 1f)
+            {
+                _nextScale = Mathf.Min(1f, _nextScale + dt / 0.11f);
+                float s = Mathf.Lerp(0.45f, 0.64f, 1f - Mathf.Pow(1f - _nextScale, 3f));
+                if (nextBall != null) nextBall.transform.localScale = Vector3.one * (GameManager.BallD * s);
+            }
+
             if (dots != null && aimGuide != null)
             {
                 aimGuide.gameObject.SetActive(game.IsPlaying);
@@ -239,11 +248,21 @@ namespace TikiBallZone
 
             _cool -= dt;
 
-            if (game.IsPlaying && !HudController.PointerOverUI())
+            if (game.IsPlaying)
             {
-                if ((Input.GetMouseButton(0) || Input.GetKey(KeyCode.Space)) && _cool <= 0f)
+                bool overUI = HudController.PointerOverUI();
+                bool shootKey = Input.GetKey(KeyCode.Space);
+                bool shootMouse = !overUI && Input.GetMouseButton(0);
+                if ((shootMouse || shootKey) && _cool <= 0f)
                     Fire();
-                if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.LeftShift))
+
+                bool swapKey = Input.GetKeyDown(KeyCode.Tab)
+                    || Input.GetKeyDown(KeyCode.LeftShift)
+                    || Input.GetKeyDown(KeyCode.RightShift)
+                    || Input.GetKeyDown(KeyCode.E)
+                    || Input.GetKeyDown(KeyCode.Q);
+                bool swapMouse = !overUI && Input.GetMouseButtonDown(1);
+                if (swapMouse || swapKey)
                     Swap();
             }
         }
@@ -256,9 +275,10 @@ namespace TikiBallZone
             game.Fire(origin, dir, _current);
 
             _current = _nextColor;
-            _nextColor = game.PickShooterColor();
+            _nextColor = game.PickShooterColor(_current);
             _recoil = 0.11f;
             _reloadScale = 0f;
+            _nextScale = 0.25f;
             RefreshBallColors();
             _cool = Cooldown;
         }
@@ -268,7 +288,8 @@ namespace TikiBallZone
             int t = _current;
             _current = _nextColor;
             _nextColor = t;
-            _reloadScale = 0.35f;
+            _reloadScale = 0.25f;
+            _nextScale = 0.25f;
             RefreshBallColors();
             game.PlaySwap();
             _cool = Mathf.Max(_cool, 0.06f);

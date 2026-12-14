@@ -200,7 +200,7 @@ namespace TikiBallZone
             menuRt.anchoredPosition = new Vector2(-28f, 0f);
 
             // 3. Hint kontrol halus di bawah
-            _hintText = EnsureLabel(root, "Hint", "ARAHKAN KURSOR: PUTAR & BIDIK    KLIK KIRI: TEMBAK    KLIK KANAN: TUKAR    ESC: MENU",
+            _hintText = EnsureLabel(root, "Hint", "ARAHKAN KURSOR: PUTAR & BIDIK    KLIK KIRI: TEMBAK    KLIK Q/E: TUKAR    ESC: MENU",
                 18, new Color(0.94f, 0.92f, 0.82f, 0.68f), TextAnchor.MiddleCenter);
             Anchor(_hintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
             _hintText.rectTransform.sizeDelta = new Vector2(1600f, 34f);
