@@ -319,7 +319,7 @@ namespace RetroGridBreaker.Inti
 
             if (daftarTingkat == null || daftarTingkat.Length == 0)
             {
-                Debug.LogError("[PengelolaPermainan] Daftar KonfigurasiTingkat kosong! Jalankan menu Alat > Retro Grid Breaker > Buat Aset dan Adegan.");
+                Debug.LogError("[PengelolaPermainan] Daftar KonfigurasiTingkat kosong! Pastikan aset KonfigurasiTingkat sudah dipasang di Inspector.");
                 return;
             }
 

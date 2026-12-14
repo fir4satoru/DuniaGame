@@ -74,7 +74,7 @@ namespace RetroGridBreaker.Inti
     // [KEYWORD: SCRIPTABLEOBJECT_KONFIGURASI_TINGKAT]
     // Aset konfigurasi terpisah (ScriptableObject) untuk setiap tingkat (Tingkat_01.asset s.d. Tingkat_03.asset).
     // Memungkinkan pengaturan pola geometris balok, kecepatan bola, dan nilai skor tanpa mengubah kode C#.
-    // Dirujuk langsung oleh PengelolaPermainan saat memuat tingkat dan oleh PembangunRetroGridBreaker saat membuat aset.
+    // Dirujuk langsung oleh PengelolaPermainan saat memuat tingkat.
     [CreateAssetMenu(fileName = "Tingkat_01", menuName = "Retro Grid Breaker/Konfigurasi Tingkat", order = 1)]
     public class KonfigurasiTingkat : ScriptableObject
     {
