@@ -5,14 +5,16 @@ using TMPro;
 
 namespace DuniaGame.HubMenu
 {
-    /// <summary>
-    /// Pengelola Landing Page / Hub Menu Utama "Dunia Game - Kelompok 4".
-    /// Menyediakan navigasi ke 4 permainan (Tiki Ball Zone, Vintage Bakery, Lobo Run, Grid Breaker)
-    /// dengan pengaman reset Time.timeScale dan pemeriksaan ketersediaan adegan di Build Settings.
-    /// </summary>
+    // [KEYWORD: HUB_MAIN_MENU_CORE]
+    // Pengendali Landing Page Gabungan "A.T.E.S ARCADE - Kelompok 4" (Scene_MainMenu):
+    // Menghubungkan 4 tombol pilihan permainan (Tiki Ball Zone, Vintage Bakery, Lobo Run, Grid Breaker)
+    // ke masing-masing scene menggunakan SceneManager.LoadScene(), selalu mereset Time.timeScale = 1f,
+    // serta menampilkan notifikasi aman bila suatu scene belum terdaftar di Build Settings.
     public class PengelolaMenuUtamaHub : MonoBehaviour
     {
         [Header("Nama Adegan (Scene) Masing-Masing Game")]
+        // [KEYWORD: TARGET_SCENE_4_GAME]
+        // Nama file scene (.unity) milik keempat anggota tim yang dapat disesuaikan langsung di Unity Inspector.
         [Tooltip("Ubah di Inspector sesuai nama file .unity milik masing-masing anggota tim.")]
         [SerializeField] private string namaAdeganTikiBallZone = "Scene_TikiBallZone";
         [SerializeField] private string namaAdeganVintageBakery = "Scene_VintageBakery";
@@ -20,6 +22,8 @@ namespace DuniaGame.HubMenu
         [SerializeField] private string namaAdeganGridBreaker = "Scene_RetroGridBreaker";
 
         [Header("Tombol Pilihan 4 Game")]
+        // [KEYWORD: HUB_BUTTON_REFS]
+        // Referensi 4 tombol MAIN SEKARANG pada masing-masing kartu game dan tombol KELUAR aplikasi.
         [SerializeField] private Button tombolTikiBallZone;
         [SerializeField] private Button tombolVintageBakery;
         [SerializeField] private Button tombolLoboRun;
@@ -27,17 +31,22 @@ namespace DuniaGame.HubMenu
         [SerializeField] private Button tombolKeluar;
 
         [Header("Notifikasi Status (Jika Adegan Belum Terdaftar di Build Settings)")]
+        // [KEYWORD: HUB_NOTIFIKASI_REFS]
+        // Panel pop-up informasi bila pemain menekan game yang scenenya belum masuk File > Build Settings.
         [SerializeField] private GameObject panelPesan;
         [SerializeField] private TMP_Text teksPesan;
         [SerializeField] private Button tombolTutupPesan;
 
+        // [KEYWORD: HUB_AWAKE]
+        // Mereset Time.timeScale = 1f (pengaman setelah keluar dari game yang sempat Pause/Game Over) dan mengikat tombol UI.
         private void Awake()
         {
-            // Selalu pastikan waktu normal saat masuk ke Landing Page
             Time.timeScale = 1f;
             HubungkanTombol();
         }
 
+        // [KEYWORD: HUB_START]
+        // Memastikan Time.timeScale normal dan panel notifikasi tersembunyi saat Landing Page pertama kali muncul.
         private void Start()
         {
             Time.timeScale = 1f;
@@ -47,6 +56,8 @@ namespace DuniaGame.HubMenu
             }
         }
 
+        // [KEYWORD: HUB_BIND_TOMBOL]
+        // Menghubungkan event Button.onClick keempat kartu game ke BukaPermainan() dan tombol Keluar ke KeluarAplikasi().
         private void HubungkanTombol()
         {
             if (tombolTikiBallZone != null)
@@ -68,10 +79,9 @@ namespace DuniaGame.HubMenu
                 tombolTutupPesan.onClick.AddListener(TutupPesan);
         }
 
-        /// <summary>
-        /// Membuka adegan permainan yang dipilih dengan aman.
-        /// Jika adegan belum masuk Build Settings, menampilkan pemberitahuan tanpa galat.
-        /// </summary>
+        // [KEYWORD: BUKA_SCENE_GAME_AMAN]
+        // Mereset Time.timeScale = 1f, mengecek ketersediaan scene memakai Application.CanStreamedLevelBeLoaded(),
+        // lalu memuatnya dengan SceneManager.LoadScene(); jika belum terdaftar, memunculkan pesan ramah tanpa error.
         public void BukaPermainan(string judulGame, string namaAdegan, string namaAdeganCadangan = null)
         {
             Time.timeScale = 1f;
@@ -94,6 +104,8 @@ namespace DuniaGame.HubMenu
             );
         }
 
+        // [KEYWORD: KONTROL_PANEL_PESAN]
+        // Menampilkan atau menyembunyikan panel informasi status adegan.
         private void TampilkanPesan(string isi)
         {
             if (panelPesan != null && teksPesan != null)
@@ -115,6 +127,8 @@ namespace DuniaGame.HubMenu
             }
         }
 
+        // [KEYWORD: KELUAR_APLIKASI_HUB]
+        // Mereset Time.timeScale = 1f lalu menghentikan Play Mode (di Editor) atau menutup aplikasi (saat hasil Build).
         private void KeluarAplikasi()
         {
             Time.timeScale = 1f;

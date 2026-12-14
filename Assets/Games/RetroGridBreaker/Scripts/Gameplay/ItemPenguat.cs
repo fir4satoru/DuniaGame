@@ -3,27 +3,35 @@ using RetroGridBreaker.Inti;
 
 namespace RetroGridBreaker.Permainan
 {
-    /// <summary>
-    /// Item penguat yang jatuh ke bawah dari balok khusus.
-    /// Jika tertangkap pemukul akan mengaktifkan efeknya; jika jatuh melewati batas bawah akan dihancurkan tanpa mengurangi nyawa.
-    /// </summary>
+    // [KEYWORD: ITEM_PENGUAT_CORE]
+    // Entitas Kapsul Power-Up yang Jatuh (PowerUpItem):
+    // Dijatuhkan dari balok khusus (Oker = Bola Kembar Tiga, Terracotta = Pelindung Bawah).
+    // Menggunakan Rigidbody2D Kinematik + BoxCollider2D Trigger agar OnTriggerEnter2D pasti aktif saat menyentuh Pemukul atau ZonaJatuh.
+    // Dirujuk oleh PengelolaPermainan dan ZonaJatuh.
     [RequireComponent(typeof(BoxCollider2D))]
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(SpriteRenderer))]
     public class ItemPenguat : MonoBehaviour
     {
         [Header("Pengaturan Jatuh")]
+        // [KEYWORD: KECEPATAN_JATUH_PENGUAT]
+        // Kecepatan turun konstan kapsul penguat ke arah bawah arena (satuan world/detik).
         [SerializeField] private float kecepatanJatuh = 3.2f;
 
         [Header("Gambar per Jenis Penguat")]
+        // [KEYWORD: VISUAL_PENGUAT_REFS]
+        // Referensi SpriteRenderer dan 2 sprite kapsul penguat (Bola Kembar Tiga & Pelindung Bawah).
         [SerializeField] private SpriteRenderer penampilGambar;
         [SerializeField] private Sprite gambarBolaKembarTiga;
         [SerializeField] private Sprite gambarPelindungBawah;
 
         private JenisPenguat jenisPenguat;
         private PengelolaPermainan pengelolaPermainan;
+        // Pengaman agar 1 item penguat hanya dapat diproses tepat 1 kali (tertangkap atau terlewat).
         private bool sudahDipakai;
 
+        // [KEYWORD: PENGUAT_AWAKE_KINEMATIK]
+        // Mengatur BoxCollider2D.isTrigger = true dan RigidbodyType2D.Kinematic agar Unity 2D Physics selalu memicu OnTriggerEnter2D.
         private void Awake()
         {
             if (penampilGambar == null)
@@ -34,7 +42,6 @@ namespace RetroGridBreaker.Permainan
             BoxCollider2D kotak = GetComponent<BoxCollider2D>();
             kotak.isTrigger = true;
 
-            // Rigidbody2D Kinematik wajib agar OnTriggerEnter2D aktif saat menyentuh Pemukul atau ZonaJatuh
             Rigidbody2D tubuhFisika = GetComponent<Rigidbody2D>();
             tubuhFisika.bodyType = RigidbodyType2D.Kinematic;
             tubuhFisika.gravityScale = 0f;
@@ -42,9 +49,8 @@ namespace RetroGridBreaker.Permainan
             tubuhFisika.simulated = true;
         }
 
-        /// <summary>
-        /// Mengatur jenis penguat dan gambarnya saat muncul.
-        /// </summary>
+        // [KEYWORD: INISIALISASI_PENGUAT]
+        // Dipanggil PengelolaPermainan saat kapsul muncul: menetapkan jenis penguat dan memasang sprite yang sesuai.
         public void Inisialisasi(JenisPenguat jenis, PengelolaPermainan pengelola)
         {
             jenisPenguat = jenis;
@@ -80,7 +86,8 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
-        // Menggerakkan kapsul penguat turun perlahan selama permainan aktif
+        // [KEYWORD: GERAK_JATUH_PENGUAT]
+        // Menggerakkan kapsul turun ke bawah memakai Vector3.down * kecepatanJatuh * Time.deltaTime selama permainan aktif.
         private void Update()
         {
             if (sudahDipakai)
@@ -96,7 +103,8 @@ namespace RetroGridBreaker.Permainan
             transform.position += Vector3.down * (kecepatanJatuh * Time.deltaTime);
         }
 
-        // Mendeteksi saat kapsul penguat tertangkap oleh pemukul pemain
+        // [KEYWORD: DETEKSI_TANGKAP_PEMUKUL]
+        // Dipanggil otomatis saat trigger kapsul menyentuh PengendaliPemukul: melapor ke PengelolaPermainan lalu menghancurkan diri.
         private void OnTriggerEnter2D(Collider2D objekLain)
         {
             if (sudahDipakai)
@@ -115,9 +123,8 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
-        /// <summary>
-        /// Dipanggil oleh ZonaJatuh ketika item penguat melewati batas bawah tanpa tertangkap.
-        /// </summary>
+        // [KEYWORD: PENGUAT_TERLEWAT]
+        // Dipanggil ZonaJatuh saat kapsul melewati batas bawah tanpa tertangkap; dihancurkan bersih tanpa mengurangi nyawa.
         public void SaatTerlewatPemukul()
         {
             if (sudahDipakai)

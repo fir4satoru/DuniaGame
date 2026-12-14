@@ -4,37 +4,51 @@ using RetroGridBreaker.Inti;
 
 namespace RetroGridBreaker.Permainan
 {
-    /// <summary>
-    /// Mengendalikan fisika bola, peluncuran dari pemukul, pembatasan kecepatan agar tidak tembus dinding,
-    /// serta pencegahan pantulan mendatar atau tegak murni.
-    /// </summary>
+    // [KEYWORD: PENGENDALI_BOLA_CORE]
+    // Pengendali Fisika & Peluncuran Bola (Ball Controller):
+    // Mengatur penempelan bola di pemukul, peluncuran (Spasi / Klik Kiri), kestabilan kecepatan (Mathf.Clamp),
+    // anti-tunneling (CollisionDetectionMode2D.Continuous), pantulan terarah di pemukul, dan anti pantulan datar/tegak murni.
+    // Dirujuk oleh PengelolaPermainan, Balok, dan ZonaJatuh.
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(CircleCollider2D))]
     public class PengendaliBola : MonoBehaviour
     {
         [Header("Pengaturan Kecepatan & Stabilitas Fisika")]
+        // [KEYWORD: PARAMETER_FISIKA_BOLA]
+        // Kecepatan dasar, batas minimum, dan batas maksimum bola (diatur ulang per tingkat lewat AturKecepatan).
         [SerializeField] private float kecepatanSasaran = 8.5f;
         [SerializeField] private float kecepatanMinimum = 7.0f;
         [SerializeField] private float kecepatanMaksimum = 13.0f;
+        // Penambahan kecepatan kecil setiap kali bola memantul di pemukul agar permainan makin seru.
         [SerializeField] private float tambahanKecepatanPantulPemukul = 0.15f;
+        // Sudut pantul maksimum dari garis tegak saat bola mengenai tepi paling kiri/kanan pemukul (62 derajat).
         [SerializeField] private float sudutMaksPantulPemukul = 62f;
+        // Rasio komponen Y & X minimal agar bola tidak pernah terjebak pantulan mendatar atau tegak lurus selamanya.
         [SerializeField] private float rasioTegakMinimum = 0.24f;
         [SerializeField] private float rasioMendatarMinimum = 0.14f;
 
+        // Komponen Rigidbody2D untuk mengendalikan kecepatan (velocity) dan deteksi tabrakan Continuous.
         private Rigidbody2D tubuhFisika;
+        // Komponen CircleCollider2D untuk mengambil jari-jari bola saat ditempelkan ke pemukul.
         private CircleCollider2D lingkaranTabrakan;
+        // Referensi pemukul saat bola masih menempel sebelum diluncurkan.
         private PengendaliPemukul pemukulTerpasang;
+        // Nilai kecepatan bola yang sedang berlaku saat ini.
         private float kecepatanSaatIni;
 
+        // Penanda apakah bola sudah diluncurkan (dirujuk PengelolaPermainan saat Bola Kembar Tiga).
         public bool SudahDiluncurkan { get; private set; }
+        // Arah gerak bola ternormalisasi saat ini (dirujuk PengelolaPermainan untuk membuat sudut sebar Bola Kembar Tiga).
         public Vector2 ArahSaatIni => tubuhFisika != null && tubuhFisika.velocity.sqrMagnitude > 0.001f ? tubuhFisika.velocity.normalized : Vector2.up;
 
+        // [KEYWORD: BOLA_AWAKE_ANTI_TUNNELING]
+        // Mengatur Rigidbody2D tanpa gravitasi/gesekan udara, CollisionDetectionMode2D.Continuous (anti tembus),
+        // dan RigidbodyInterpolation2D.Interpolate agar gerakan bola halus di segala frame rate.
         private void Awake()
         {
             tubuhFisika = GetComponent<Rigidbody2D>();
             lingkaranTabrakan = GetComponent<CircleCollider2D>();
 
-            // Pastikan fisika bola stabil, tanpa gravitasi/gesekan udara, dan anti tembus
             tubuhFisika.gravityScale = 0f;
             tubuhFisika.drag = 0f;
             tubuhFisika.angularDrag = 0f;
@@ -45,6 +59,9 @@ namespace RetroGridBreaker.Permainan
             kecepatanSaatIni = Mathf.Clamp(kecepatanSasaran, kecepatanMinimum, kecepatanMaksimum);
         }
 
+        // [KEYWORD: PELUNCURAN_BOLA_UPDATE]
+        // Saat bola belum diluncurkan: menempel mengikuti posisi pemukul lalu meluncur ke atas (sudut acak ±18°)
+        // ketika pemain menekan Spasi (KeyCode.Space) atau Klik Kiri (MouseButtonDown(0) di luar tombol UI).
         private void Update()
         {
             if (SudahDiluncurkan)
@@ -57,14 +74,12 @@ namespace RetroGridBreaker.Permainan
                 return;
             }
 
-            // Bola menempel di atas pemukul sebelum diluncurkan
             if (pemukulTerpasang != null)
             {
                 float jariJari = lingkaranTabrakan != null ? lingkaranTabrakan.bounds.extents.y : 0.18f;
                 transform.position = pemukulTerpasang.AmbilPosisiAwalBola(jariJari);
             }
 
-            // Luncurkan bola dengan Spasi atau Klik Kiri (abaikan klik pada tombol antarmuka)
             bool tekanSpasi = Input.GetKeyDown(KeyCode.Space);
             bool tekanKlikKiri = Input.GetMouseButtonDown(0) && !ApakahKursorDiAtasAntarmuka();
 
@@ -76,6 +91,9 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
+        // [KEYWORD: STABILISASI_KECEPATAN_FIXEDUPDATE]
+        // Setiap langkah fisika (FixedUpdate): menormalisasi arah lewat JagaArahAman() dan mengunci besar kecepatan
+        // dengan Mathf.Clamp(kecepatanSaatIni, kecepatanMinimum, kecepatanMaksimum) ke Rigidbody2D.velocity.
         private void FixedUpdate()
         {
             if (!SudahDiluncurkan || tubuhFisika == null)
@@ -83,7 +101,6 @@ namespace RetroGridBreaker.Permainan
                 return;
             }
 
-            // Jaga kecepatan bola tetap berada pada batas minimum dan maksimum yang aman
             Vector2 kecepatan = tubuhFisika.velocity;
             if (kecepatan.sqrMagnitude < 0.001f)
             {
@@ -95,7 +112,11 @@ namespace RetroGridBreaker.Permainan
             tubuhFisika.velocity = arahAman * kecepatanTerbatas;
         }
 
-        // Menangani arah pantulan bola saat mengenai pemukul, pelindung bawah, dinding, atau balok
+        // [KEYWORD: LOGIKA_PANTULAN_COLLISION]
+        // Menangani 3 jenis tabrakan padat (OnCollisionEnter2D):
+        // 1. Pemukul: hitung titik sentuh relatif (-1..+1) -> sudut pantul ±62° (Mathf.Sin/Cos) + naikkan kecepatan sedikit.
+        // 2. Pelindung Bawah: pastikan bola memantul ke atas (arah.y positif) dan putar SFX pantul pelindung.
+        // 3. Dinding/Balok: pastikan arah pantul aman (tidak datar/tegak murni) dan putar SFX dinding.
         private void OnCollisionEnter2D(Collision2D tabrakan)
         {
             if (!SudahDiluncurkan || tubuhFisika == null)
@@ -103,7 +124,6 @@ namespace RetroGridBreaker.Permainan
                 return;
             }
 
-            // Pantulan khusus pada Pemukul berdasarkan titik sentuh terhadap pusat pemukul
             PengendaliPemukul pemukul = tabrakan.gameObject.GetComponent<PengendaliPemukul>();
             if (pemukul != null)
             {
@@ -111,7 +131,7 @@ namespace RetroGridBreaker.Permainan
                 float faktorSentuh = Mathf.Clamp(selisihX / Mathf.Max(0.1f, pemukul.SetengahLebar), -1f, 1f);
                 float sudutPantulRad = faktorSentuh * sudutMaksPantulPemukul * Mathf.Deg2Rad;
 
-                // Variasi mikro bila menyentuh tepat di tengah agar tidak memantul tegak lurus terus-menerus
+                // Variasi mikro bila tepat di tengah pemukul agar tidak memantul tegak lurus terus-menerus
                 if (Mathf.Abs(faktorSentuh) < 0.05f)
                 {
                     sudutPantulRad += Random.Range(-6f, 6f) * Mathf.Deg2Rad;
@@ -128,7 +148,6 @@ namespace RetroGridBreaker.Permainan
                 return;
             }
 
-            // Pantulan pada Pelindung Bawah
             PengendaliPelindungBawah pelindung = tabrakan.gameObject.GetComponent<PengendaliPelindungBawah>();
             if (pelindung != null)
             {
@@ -147,7 +166,6 @@ namespace RetroGridBreaker.Permainan
                 return;
             }
 
-            // Pantulan pada dinding atau balok: cegah sudut terlalu mendatar atau terlalu tegak
             Vector2 arahAman = JagaArahAman(tubuhFisika.velocity.normalized);
             tubuhFisika.velocity = arahAman * Mathf.Clamp(kecepatanSaatIni, kecepatanMinimum, kecepatanMaksimum);
 
@@ -160,9 +178,8 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
-        /// <summary>
-        /// Mengatur kecepatan bola sesuai konfigurasi tingkat aktif.
-        /// </summary>
+        // [KEYWORD: KONFIGURASI_KECEPATAN_BOLA]
+        // Dipanggil PengelolaPermainan saat memuat tingkat agar kecepatan bola sesuai KonfigurasiTingkat aktif.
         public void AturKecepatan(float dasar, float minimum, float maksimum)
         {
             kecepatanMinimum = Mathf.Max(3f, minimum);
@@ -171,9 +188,8 @@ namespace RetroGridBreaker.Permainan
             kecepatanSaatIni = kecepatanSasaran;
         }
 
-        /// <summary>
-        /// Menempelkan bola di atas pemukul dalam keadaan siap diluncurkan.
-        /// </summary>
+        // [KEYWORD: TEMPEL_BOLA_KE_PEMUKUL]
+        // Mengubah Rigidbody2D menjadi isKinematic = true (diam mengikuti pemukul) sampai pemain menekan Spasi/Klik Kiri.
         public void TempelKePemukul(PengendaliPemukul pemukul)
         {
             pemukulTerpasang = pemukul;
@@ -192,9 +208,8 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
-        /// <summary>
-        /// Meluncurkan bola dari pemukul ke arah tertentu.
-        /// </summary>
+        // [KEYWORD: LUNCURKAN_BOLA]
+        // Melepaskan bola dari pemukul (isKinematic = false), menerapkan arah aman * kecepatan, dan memutar SFX pantul.
         public void Luncurkan(Vector2 arah)
         {
             pemukulTerpasang = null;
@@ -213,9 +228,8 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
-        /// <summary>
-        /// Langsung meluncurkan bola tambahan (digunakan oleh penguat Bola Kembar Tiga).
-        /// </summary>
+        // [KEYWORD: LUNCURKAN_BOLA_TAMBAHAN]
+        // Digunakan oleh Bola Kembar Tiga agar bola ekstra langsung melesat tanpa memicu suara pantul pemukul berulang.
         public void LuncurkanLangsung(Vector2 arah)
         {
             pemukulTerpasang = null;
@@ -229,9 +243,9 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
-        /// <summary>
-        /// Memastikan arah gerak bola tidak terlalu mendatar atau terlalu tegak murni.
-        /// </summary>
+        // [KEYWORD: ANTI_PANTULAN_DATAR_TEGAK]
+        // Memeriksa komponen Y dan X memakai Mathf.Abs; bila terlalu kecil, mendorong arah dengan sedikit variasi acak (Random.Range)
+        // lalu menormalisasi vektor kembali agar bola tidak pernah terjebak memantul horizontal/vertikal murni.
         private Vector2 JagaArahAman(Vector2 arah)
         {
             if (arah.sqrMagnitude < 0.001f)
@@ -258,7 +272,8 @@ namespace RetroGridBreaker.Permainan
             return diubah ? arah.normalized : arah;
         }
 
-        // Mengecek apakah kursor sedang berada di atas tombol UI agar klik tombol tidak meluncurkan bola
+        // [KEYWORD: CEK_KLIK_DI_ATAS_UI]
+        // Menggunakan EventSystem.current.IsPointerOverGameObject() agar klik tombol JEDA tidak ikut meluncurkan bola.
         private static bool ApakahKursorDiAtasAntarmuka()
         {
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();

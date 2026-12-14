@@ -3,15 +3,18 @@ using RetroGridBreaker.Inti;
 
 namespace RetroGridBreaker.Permainan
 {
-    /// <summary>
-    /// Mewakili satu kotak balok pada susunan permainan.
-    /// Dilengkapi pengaman anti sentuh ganda agar skor dan item penguat hanya diberikan tepat 1 kali.
-    /// </summary>
+    // [KEYWORD: BALOK_GRID_CORE]
+    // Entitas Kotak Balok (Brick):
+    // Menentukan tampilan visual sesuai JenisBalok (Biasa, Bola Kembar Tiga, Pelindung Bawah, Bonus),
+    // menyesuaikan skala ke ukuran sel grid, dan menjamin skor/power-up hanya dipicu tepat 1 kali (anti double-hit).
+    // Dirujuk oleh PengelolaPermainan dan PengendaliBola.
     [RequireComponent(typeof(BoxCollider2D))]
     [RequireComponent(typeof(SpriteRenderer))]
     public class Balok : MonoBehaviour
     {
         [Header("Referensi Tampilan (Diatur Otomatis oleh Pembangun)")]
+        // [KEYWORD: VISUAL_BALOK_REFS]
+        // Komponen SpriteRenderer, BoxCollider2D, dan 4 sprite Retro 70-an untuk tiap jenis balok.
         [SerializeField] private SpriteRenderer penampilGambar;
         [SerializeField] private BoxCollider2D kotakTabrakan;
         [SerializeField] private Sprite gambarBalokBiasa;
@@ -19,11 +22,15 @@ namespace RetroGridBreaker.Permainan
         [SerializeField] private Sprite gambarBalokPelindungBawah;
         [SerializeField] private Sprite gambarBalokBonus;
 
+        // Data internal balok yang diisi lewat Inisialisasi() oleh PengelolaPermainan.
         private JenisBalok jenisBalok = JenisBalok.Biasa;
         private int nilaiSkor = 100;
         private PengelolaPermainan pengelolaPermainan;
+        // Penanda pengaman anti double-hit agar dua bola yang menyentuh di frame yang sama tidak memberi skor ganda.
         private bool sudahHancur;
 
+        // [KEYWORD: BALOK_AWAKE]
+        // Memastikan referensi SpriteRenderer dan BoxCollider2D terisi saat balok dibuat.
         private void Awake()
         {
             if (penampilGambar == null)
@@ -36,9 +43,8 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
-        /// <summary>
-        /// Mengatur jenis balok, nilai skor, ukuran kotak, dan tampilan warna Retro 70-an.
-        /// </summary>
+        // [KEYWORD: INISIALISASI_BALOK]
+        // Dipanggil PengelolaPermainan saat menyusun grid tingkat: menetapkan jenis, poin skor, ukuran sel, dan visual balok.
         public void Inisialisasi(JenisBalok jenis, int skor, float lebar, float tinggi, PengelolaPermainan pengelola)
         {
             jenisBalok = jenis;
@@ -54,7 +60,8 @@ namespace RetroGridBreaker.Permainan
             TerapkanTampilan(lebar, tinggi);
         }
 
-        // Memilih gambar sesuai jenis balok dan menyesuaikan skalanya ke ukuran sel grid
+        // [KEYWORD: TERAPKAN_VISUAL_DAN_SKALA_BALOK]
+        // Memasang sprite sesuai JenisBalok (atau warna cadangan PaletRetro) lalu menghitung localScale agar pas dengan ukuran grid.
         private void TerapkanTampilan(float lebar, float tinggi)
         {
             if (penampilGambar == null)
@@ -95,7 +102,6 @@ namespace RetroGridBreaker.Permainan
                 penampilGambar.color = warnaCadangan;
             }
 
-            // Sesuaikan skala tepat dengan ukuran sel susunan dari KonfigurasiTingkat
             Vector2 ukuranGambar = penampilGambar.sprite != null
                 ? penampilGambar.sprite.bounds.size
                 : Vector2.one;
@@ -105,9 +111,10 @@ namespace RetroGridBreaker.Permainan
             transform.localScale = new Vector3(skalaX, skalaY, 1f);
         }
 
+        // [KEYWORD: DETEKSI_BENTURAN_BOLA]
+        // Dipanggil Unity saat collider balok ditabrak bola (OnCollisionEnter2D); langsung diabaikan jika sudahHancur == true.
         private void OnCollisionEnter2D(Collision2D tabrakan)
         {
-            // Pengaman mutlak mencegah sentuh ganda / skor ganda dalam satu langkah fisika
             if (sudahHancur)
             {
                 return;
@@ -121,7 +128,8 @@ namespace RetroGridBreaker.Permainan
             Hancurkan();
         }
 
-        // Menandai balok hancur, menonaktifkan collider agar tidak double-hit, lalu lapor ke PengelolaPermainan
+        // [KEYWORD: HANCURKAN_BALOK_ANTI_DOUBLE_HIT]
+        // Mengunci flag sudahHancur, langsung mematikan collider & sprite, melapor ke PengelolaPermainan, lalu memanggil Destroy().
         private void Hancurkan()
         {
             if (sudahHancur)

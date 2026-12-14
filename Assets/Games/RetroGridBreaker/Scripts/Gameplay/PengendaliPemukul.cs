@@ -3,30 +3,45 @@ using RetroGridBreaker.Inti;
 
 namespace RetroGridBreaker.Permainan
 {
-    /// <summary>
-    /// Mengendalikan gerakan pemukul ke kiri dan kanan menggunakan papan ketik (A/D, Panah Kiri/Kanan)
-    /// serta opsional gerakan mendatar tetikus saat permainan aktif dan tidak dijeda, tanpa bentrok masukan.
-    /// </summary>
+    // [KEYWORD: PENGENDALI_PEMUKUL_CORE]
+    // Pengendali Gerakan Pemukul (Paddle Controller):
+    // Menggerakkan pemukul secara mendatar lewat papan ketik (A/D, Panah Kiri/Kanan) dan tetikus opsional tanpa konflik input.
+    // Dirujuk oleh PengelolaPermainan (reset posisi & spawn bola), PengendaliBola (hitung sudut pantul), dan ItemPenguat (deteksi tangkap).
     [RequireComponent(typeof(BoxCollider2D))]
     public class PengendaliPemukul : MonoBehaviour
     {
         [Header("Pengaturan Gerak Pemukul")]
+        // [KEYWORD: PARAMETER_GERAK_PEMUKUL]
+        // Kecepatan gerak horizontal pemukul saat dikendalikan dengan papan ketik (satuan world/detik).
         [SerializeField] private float kecepatanGerak = 13.5f;
+        // Mengaktifkan atau menonaktifkan kontrol gerakan horizontal menggunakan tetikus.
         [SerializeField] private bool aktifkanKontrolTetikus = true;
+        // Jarak piksel minimal pergeseran tetikus sebelum kontrol beralih dari papan ketik ke tetikus (mencegah bentrok input).
         [SerializeField] private float ambangGerakTetikus = 2.0f;
+        // Posisi awal pemukul di bagian bawah arena saat ronde dimulai atau setelah kehilangan nyawa.
         [SerializeField] private Vector3 posisiAwal = new Vector3(0f, -3.85f, 0f);
 
         [Header("Referensi")]
+        // [KEYWORD: REFERENSI_BATAS_ARENA]
+        // Referensi ke BatasArena untuk mengunci posisi X pemukul agar tetap di dalam dinding kiri dan kanan.
         [SerializeField] private BatasArena batasArena;
 
+        // Komponen BoxCollider2D untuk menghitung setengah lebar dan setengah tinggi pemukul.
         private BoxCollider2D kotakTabrakan;
+        // Referensi Camera.main untuk mengonversi posisi layar tetikus ke koordinat dunia (ScreenToWorldPoint).
         private Camera kameraUtama;
+        // Penanda apakah pemain saat ini sedang menggerakkan pemukul memakai tetikus.
         private bool sedangPakaiTetikus;
+        // Posisi X layar tetikus pada frame sebelumnya untuk mendeteksi apakah tetikus benar-benar digerakkan.
         private float posisiTetikusTerakhirX;
 
+        // [KEYWORD: DIMENSI_PEMUKUL]
+        // Properti baca-saja setengah lebar & setengah tinggi dari BoxCollider2D.bounds.extents (dirujuk PengendaliBola).
         public float SetengahLebar => kotakTabrakan != null ? kotakTabrakan.bounds.extents.x : 1.15f;
         public float SetengahTinggi => kotakTabrakan != null ? kotakTabrakan.bounds.extents.y : 0.19f;
 
+        // [KEYWORD: PEMUKUL_AWAKE]
+        // Mengambil komponen BoxCollider2D, Camera.main, dan mencari BatasArena otomatis lewat FindFirstObjectByType.
         private void Awake()
         {
             kotakTabrakan = GetComponent<BoxCollider2D>();
@@ -38,15 +53,21 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
+        // [KEYWORD: PEMUKUL_START]
+        // Mencatat posisi X tetikus awal agar pemukul tidak langsung melompat saat permainan baru dimulai.
         private void Start()
         {
             posisiTetikusTerakhirX = Input.mousePosition.x;
         }
 
-        // Membaca input papan ketik/tetikus setiap frame lalu membatasi posisi pemukul di dalam arena
+        // [KEYWORD: KONTROL_INPUT_PEMUKUL]
+        // Loop per frame (Update):
+        // 1. Berhenti bila StatusSaatIni != Bermain atau Time.timeScale <= 0 (saat jeda/menu).
+        // 2. Membaca Input.GetAxisRaw("Horizontal") (A/D & Panah); jika ditekan, papan ketik diprioritaskan dan tetikus dimatikan.
+        // 3. Jika papan ketik diam dan tetikus digeser melewati ambang, ubah Input.mousePosition ke dunia lewat ScreenToWorldPoint.
+        // 4. Batasi posisi X lewat batasArena.BatasiPosisiPemukulX (Mathf.Clamp).
         private void Update()
         {
-            // Hanya bergerak saat permainan aktif dan tidak dijeda
             if (PengelolaPermainan.Instansi != null && PengelolaPermainan.Instansi.StatusSaatIni != StatusPermainan.Bermain)
             {
                 posisiTetikusTerakhirX = Input.mousePosition.x;
@@ -63,7 +84,6 @@ namespace RetroGridBreaker.Permainan
 
             if (Mathf.Abs(masukanPapanKetik) > 0.01f)
             {
-                // Utamakan papan ketik agar tidak bentrok dengan posisi tetikus
                 sedangPakaiTetikus = false;
                 tujuanX += masukanPapanKetik * kecepatanGerak * Time.deltaTime;
                 posisiTetikusTerakhirX = Input.mousePosition.x;
@@ -97,7 +117,6 @@ namespace RetroGridBreaker.Permainan
                 }
             }
 
-            // Batasi posisi X agar tetap berada di dalam dinding kiri dan kanan arena
             if (batasArena != null)
             {
                 tujuanX = batasArena.BatasiPosisiPemukulX(tujuanX, SetengahLebar);
@@ -110,9 +129,8 @@ namespace RetroGridBreaker.Permainan
             transform.position = new Vector3(tujuanX, posisiAwal.y, 0f);
         }
 
-        /// <summary>
-        /// Mengembalikan pemukul ke posisi tengah awal.
-        /// </summary>
+        // [KEYWORD: RESET_POSISI_PEMUKUL]
+        // Mengembalikan pemukul ke titik tengah bawah saat mulai tingkat baru atau setelah kehilangan nyawa.
         public void AturUlangPosisi()
         {
             sedangPakaiTetikus = false;
@@ -120,9 +138,8 @@ namespace RetroGridBreaker.Permainan
             transform.position = posisiAwal;
         }
 
-        /// <summary>
-        /// Menghitung posisi awal bola tepat di atas permukaan pemukul.
-        /// </summary>
+        // [KEYWORD: POSISI_AWAL_BOLA]
+        // Menghitung koordinat tepat di atas pemukul (posisi Y + SetengahTinggi + jariJariBola + celah 0.06) untuk menempelkan bola.
         public Vector3 AmbilPosisiAwalBola(float jariJariBola)
         {
             float y = transform.position.y + SetengahTinggi + jariJariBola + 0.06f;

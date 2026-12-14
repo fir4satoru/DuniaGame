@@ -3,24 +3,27 @@ using RetroGridBreaker.Inti;
 
 namespace RetroGridBreaker.Permainan
 {
-    /// <summary>
-    /// Area pemicu di bagian paling bawah arena (di bawah Pelindung Bawah).
-    /// Menghancurkan bola yang jatuh dan melaporkannya ke PengelolaPermainan,
-    /// serta menghancurkan item penguat yang terlewat tanpa mengurangi nyawa.
-    /// </summary>
+    // [KEYWORD: ZONA_JATUH_CORE]
+    // Area Pemicu Batas Bawah Arena (KillZone):
+    // Terletak di bawah Pelindung Bawah dengan BoxCollider2D (isTrigger = true).
+    // Menangkap bola yang jatuh untuk dilaporkan ke PengelolaPermainan, serta menghancurkan ItemPenguat yang terlewat tanpa kurangi nyawa.
     [RequireComponent(typeof(BoxCollider2D))]
     public class ZonaJatuh : MonoBehaviour
     {
+        // [KEYWORD: ZONA_JATUH_AWAKE]
+        // Memastikan BoxCollider2D selalu bertipe Trigger agar bola/item langsung melewatinya tanpa memantul.
         private void Awake()
         {
             BoxCollider2D kotak = GetComponent<BoxCollider2D>();
             kotak.isTrigger = true;
         }
 
-        // Memproses bola yang jatuh (kurangi nyawa bila semua bola habis) atau penguat yang terlewat
+        // [KEYWORD: DETEKSI_OBJEK_JATUH]
+        // Dipanggil otomatis Unity (OnTriggerEnter2D):
+        // 1. Jika objek adalah PengendaliBola -> lapor ke PengelolaPermainan.TanganiBolaJatuh(bola).
+        // 2. Jika objek adalah ItemPenguat -> panggil penguat.SaatTerlewatPemukul() (dihancurkan tanpa mengurangi nyawa).
         private void OnTriggerEnter2D(Collider2D objekLain)
         {
-            // Jika bola jatuh melewati batas bawah
             PengendaliBola bola = objekLain.GetComponent<PengendaliBola>();
             if (bola != null)
             {
@@ -35,7 +38,6 @@ namespace RetroGridBreaker.Permainan
                 return;
             }
 
-            // Jika item penguat tidak tertangkap dan melewati batas bawah -> hancurkan tanpa mengurangi nyawa
             ItemPenguat penguat = objekLain.GetComponent<ItemPenguat>();
             if (penguat != null)
             {

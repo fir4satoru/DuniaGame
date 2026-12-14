@@ -6,14 +6,16 @@ using RetroGridBreaker.Inti;
 
 namespace RetroGridBreaker.Antarmuka
 {
-    /// <summary>
-    /// Mengelola seluruh antarmuka (Menu Utama, Pilih Tingkat, Cara Bermain, Pengaturan Suara,
-    /// Bilah Informasi Permainan, Jeda, Kemenangan, dan Permainan Berakhir) dalam satu adegan tunggal.
-    /// Seluruh pembaruan teks TMP_Text hanya terjadi saat nilai berubah (tanpa alokasi teks di Update).
-    /// </summary>
+    // [KEYWORD: PENGELOLA_ANTARMUKA_CORE]
+    // Pengendali Seluruh Antarmuka Pengguna (UI Manager):
+    // Mengatur Menu Utama (termasuk 3 tombol Pilih Tingkat), Cara Bermain, Pengaturan Suara (terhubung langsung ke PengelolaSuara),
+    // Bilah Informasi Atas (HUD), Panel Jeda, Panel Kemenangan, dan Panel Permainan Berakhir dalam 1 adegan tunggal.
+    // Seluruh pembaruan TMP_Text bersifat event-driven (berlangganan event PengelolaPermainan, tanpa alokasi string di Update).
     public class PengelolaAntarmuka : MonoBehaviour
     {
         [Header("Panel Menu Utama")]
+        // [KEYWORD: UI_REFS_MENU_UTAMA]
+        // Referensi panel Menu Utama, panel Cara Bermain, tombol Mulai, 3 tombol Pilih Tingkat (1-3), Pengaturan, dan Keluar.
         [SerializeField] private GameObject panelMenuUtama;
         [SerializeField] private GameObject panelCaraBermain;
         [SerializeField] private Button tombolMulai;
@@ -26,6 +28,8 @@ namespace RetroGridBreaker.Antarmuka
         [SerializeField] private Button tombolKeluar;
 
         [Header("Panel Pengaturan Suara")]
+        // [KEYWORD: UI_REFS_PENGATURAN_AUDIO]
+        // Referensi panel Pengaturan, slider Volume Musik & Efek Suara, label persentase TMP_Text, dan tombol Tutup.
         [SerializeField] private GameObject panelPengaturan;
         [SerializeField] private Slider penggeserVolumeMusik;
         [SerializeField] private Slider penggeserVolumeEfek;
@@ -34,6 +38,8 @@ namespace RetroGridBreaker.Antarmuka
         [SerializeField] private Button tombolTutupPengaturan;
 
         [Header("Bilah Informasi Permainan")]
+        // [KEYWORD: UI_REFS_HUD]
+        // Bilah HUD atas (tersembunyi di Menu Utama) berisi teks Skor, Nyawa, Tingkat, Timer Pelindung Bawah, dan tombol Jeda.
         [SerializeField] private GameObject bilahInformasiAtas;
         [SerializeField] private TMP_Text teksSkor;
         [SerializeField] private TMP_Text teksNyawa;
@@ -42,6 +48,8 @@ namespace RetroGridBreaker.Antarmuka
         [SerializeField] private Button tombolJedaBilahAtas;
 
         [Header("Panel Jeda")]
+        // [KEYWORD: UI_REFS_JEDA]
+        // Panel overlay saat permainan dijeda beserta tombol Lanjutkan, Ulangi Permainan, Pengaturan, dan Menu Utama.
         [SerializeField] private GameObject panelJeda;
         [SerializeField] private Button tombolLanjutkan;
         [SerializeField] private Button tombolUlangiDariJeda;
@@ -49,6 +57,8 @@ namespace RetroGridBreaker.Antarmuka
         [SerializeField] private Button tombolMenuUtamaDariJeda;
 
         [Header("Panel Kemenangan")]
+        // [KEYWORD: UI_REFS_KEMENANGAN]
+        // Panel overlay saat seluruh balok hancur; tombolLanjutTingkat otomatis disembunyikan pada tingkat terakhir (Tingkat 3).
         [SerializeField] private GameObject panelKemenangan;
         [SerializeField] private TMP_Text teksJudulKemenangan;
         [SerializeField] private TMP_Text teksPesanKemenangan;
@@ -58,19 +68,27 @@ namespace RetroGridBreaker.Antarmuka
         [SerializeField] private Button tombolMenuUtamaDariKemenangan;
 
         [Header("Panel Permainan Berakhir")]
+        // [KEYWORD: UI_REFS_GAME_OVER]
+        // Panel overlay saat seluruh nyawa habis beserta skor akhir, tombol Ulangi Permainan, dan Menu Utama.
         [SerializeField] private GameObject panelKalah;
         [SerializeField] private TMP_Text teksSkorKalah;
         [SerializeField] private Button tombolUlangiDariKalah;
         [SerializeField] private Button tombolMenuUtamaDariKalah;
 
+        // Referensi PengelolaPermainan yang sedang dilanggani event-nya agar dapat dilepas dengan aman saat OnDestroy().
         private PengelolaPermainan pengelolaTerhubung;
 
+        // [KEYWORD: UI_AWAKE]
+        // Mendaftarkan seluruh listener tombol (Button.onClick) dan penggeser volume (Slider.onValueChanged).
         private void Awake()
         {
             HubungkanTombol();
             HubungkanPenggeser();
         }
 
+        // [KEYWORD: UI_START]
+        // Menyelaraskan nilai awal slider audio, menyembunyikan teks status pelindung, berlangganan event PengelolaPermainan,
+        // lalu langsung menampilkan Menu Utama.
         private void Start()
         {
             SelaraskanPenggeserSuara();
@@ -83,13 +101,16 @@ namespace RetroGridBreaker.Antarmuka
             TampilkanTampilanMenuUtama();
         }
 
+        // [KEYWORD: UI_ONDESTROY]
+        // Melepas seluruh langganan event C# dan listener slider untuk mencegah memory leak saat pindah scene.
         private void OnDestroy()
         {
             BerhentiBerlangganan();
             LepaskanPenggeser();
         }
 
-        // Berlangganan semua event dari PengelolaPermainan agar UI hanya update saat data berubah
+        // [KEYWORD: LANGGANAN_EVENT_GAME]
+        // Menemukan PengelolaPermainan (via Instansi atau FindFirstObjectByType) lalu berlangganan 7 event perubahan state/HUD.
         private void BerlanggananKePengelolaPermainan()
         {
             pengelolaTerhubung = PengelolaPermainan.Instansi != null
@@ -110,7 +131,8 @@ namespace RetroGridBreaker.Antarmuka
             pengelolaTerhubung.SaatStatusPelindungBerubah += TanganiStatusPelindungBerubah;
         }
 
-        // Melepas langganan event saat objek dihancurkan untuk mencegah kebocoran memori
+        // [KEYWORD: LEPAS_EVENT_GAME]
+        // Melepas seluruh 7 langganan event dari PengelolaPermainan.
         private void BerhentiBerlangganan()
         {
             if (pengelolaTerhubung == null)
@@ -128,10 +150,10 @@ namespace RetroGridBreaker.Antarmuka
             pengelolaTerhubung = null;
         }
 
-        // Menghubungkan seluruh tombol antarmuka ke fungsi aksinya masing-masing
+        // [KEYWORD: HUBUNGKAN_TOMBOL_ONCLICK]
+        // Menyambungkan setiap Button.onClick.AddListener ke fungsi handler aksinya masing-masing.
         private void HubungkanTombol()
         {
-            // Tombol Menu Utama
             if (tombolMulai != null) tombolMulai.onClick.AddListener(SaatMulaiDitekan);
             if (tombolPilihTingkat1 != null) tombolPilihTingkat1.onClick.AddListener(() => SaatPilihTingkatDitekan(0));
             if (tombolPilihTingkat2 != null) tombolPilihTingkat2.onClick.AddListener(() => SaatPilihTingkatDitekan(1));
@@ -141,26 +163,24 @@ namespace RetroGridBreaker.Antarmuka
             if (tombolTutupCaraBermain != null) tombolTutupCaraBermain.onClick.AddListener(SaatTutupCaraBermainDitekan);
             if (tombolKeluar != null) tombolKeluar.onClick.AddListener(SaatKeluarDitekan);
 
-            // Tombol Pengaturan
             if (tombolTutupPengaturan != null) tombolTutupPengaturan.onClick.AddListener(SaatTutupPengaturanDitekan);
 
-            // Tombol Bilah Atas & Jeda
             if (tombolJedaBilahAtas != null) tombolJedaBilahAtas.onClick.AddListener(SaatJedaDitekan);
             if (tombolLanjutkan != null) tombolLanjutkan.onClick.AddListener(SaatLanjutkanDitekan);
             if (tombolUlangiDariJeda != null) tombolUlangiDariJeda.onClick.AddListener(SaatUlangiDitekan);
             if (tombolPengaturanDariJeda != null) tombolPengaturanDariJeda.onClick.AddListener(SaatBukaPengaturanDitekan);
             if (tombolMenuUtamaDariJeda != null) tombolMenuUtamaDariJeda.onClick.AddListener(SaatMenuUtamaDitekan);
 
-            // Tombol Kemenangan
             if (tombolLanjutTingkat != null) tombolLanjutTingkat.onClick.AddListener(SaatLanjutTingkatDitekan);
             if (tombolUlangiDariKemenangan != null) tombolUlangiDariKemenangan.onClick.AddListener(SaatUlangiDitekan);
             if (tombolMenuUtamaDariKemenangan != null) tombolMenuUtamaDariKemenangan.onClick.AddListener(SaatMenuUtamaDitekan);
 
-            // Tombol Permainan Berakhir
             if (tombolUlangiDariKalah != null) tombolUlangiDariKalah.onClick.AddListener(SaatUlangiDitekan);
             if (tombolMenuUtamaDariKalah != null) tombolMenuUtamaDariKalah.onClick.AddListener(SaatMenuUtamaDitekan);
         }
 
+        // [KEYWORD: HUBUNGKAN_SLIDER_AUDIO]
+        // Mendaftarkan dan melepas listener Slider.onValueChanged untuk volume musik & efek suara.
         private void HubungkanPenggeser()
         {
             if (penggeserVolumeMusik != null)
@@ -185,7 +205,8 @@ namespace RetroGridBreaker.Antarmuka
             }
         }
 
-        // Menyelaraskan posisi penggeser volume dengan nilai tersimpan di PengelolaSuara
+        // [KEYWORD: SINKRONISASI_SLIDER_AUDIO]
+        // Menggunakan Slider.SetValueWithoutNotify() agar posisi slider mengikuti PengelolaSuara tanpa memicu ulang penyimpanan PlayerPrefs.
         private void SelaraskanPenggeserSuara()
         {
             float musik = PengelolaSuara.Instansi != null ? PengelolaSuara.Instansi.VolumeMusik : 0.55f;
@@ -203,6 +224,8 @@ namespace RetroGridBreaker.Antarmuka
             PerbaruiTeksPersenVolume(musik, efek);
         }
 
+        // [KEYWORD: PERUBAHAN_VOLUME_SLIDER]
+        // Meneruskan nilai slider langsung ke PengelolaSuara (AturVolumeMusik / AturVolumeEfek) dan memperbarui label "%".
         private void SaatVolumeMusikDiubah(float nilai)
         {
             if (PengelolaSuara.Instansi != null)
@@ -221,6 +244,8 @@ namespace RetroGridBreaker.Antarmuka
             PerbaruiTeksPersenVolume(penggeserVolumeMusik != null ? penggeserVolumeMusik.value : 0.55f, nilai);
         }
 
+        // [KEYWORD: FORMAT_TEKS_VOLUME]
+        // Memakai Mathf.RoundToInt dan TMP_Text.SetText("{0}%", ...) untuk mengubah angka 0..1 menjadi 0%..100%.
         private void PerbaruiTeksPersenVolume(float musik, float efek)
         {
             if (teksNilaiVolumeMusik != null)
@@ -233,8 +258,8 @@ namespace RetroGridBreaker.Antarmuka
             }
         }
 
-        // ==================== PENANGANAN KEJADIAN PERMAINAN ====================
-
+        // [KEYWORD: HANDLER_EVENT_HUD]
+        // Seluruh pembaruan teks HUD memakai TMP_Text.SetText() secara event-driven (hanya dijalankan saat skor/nyawa/tingkat/timer berubah).
         private void TanganiSkorBerubah(int skorBaru)
         {
             if (teksSkor != null)
@@ -273,6 +298,8 @@ namespace RetroGridBreaker.Antarmuka
             }
         }
 
+        // [KEYWORD: HANDLER_PERUBAHAN_STATUS]
+        // Menyelaraskan panel yang tampil (MenuUtama, Bermain, atau Dijeda) setiap kali StatusPermainan berubah.
         private void TanganiStatusBerubah(StatusPermainan status)
         {
             switch (status)
@@ -292,6 +319,8 @@ namespace RetroGridBreaker.Antarmuka
             }
         }
 
+        // [KEYWORD: HANDLER_PANEL_KEMENANGAN]
+        // Menampilkan informasi keberhasilan dan skor akhir; menyembunyikan tombol "Lanjut ke Tingkat Berikutnya" di Tingkat 3.
         private void TanganiTingkatSelesai(int nomorTingkat, int skorAkhir, bool adaTingkatBerikutnya)
         {
             SembunyikanSemuaPanel();
@@ -321,19 +350,19 @@ namespace RetroGridBreaker.Antarmuka
                 teksSkorKemenangan.SetText("SKOR AKHIR: {0}", skorAkhir);
             }
 
-            // Tombol "Lanjut ke Tingkat Berikutnya" HANYA tampil bila masih ada tingkat selanjutnya
             if (tombolLanjutTingkat != null)
             {
                 tombolLanjutTingkat.gameObject.SetActive(adaTingkatBerikutnya);
             }
 
-            // Pada tingkat terakhir (Tingkat 3), tampilkan tombol Ulangi Permainan
             if (tombolUlangiDariKemenangan != null)
             {
                 tombolUlangiDariKemenangan.gameObject.SetActive(!adaTingkatBerikutnya);
             }
         }
 
+        // [KEYWORD: HANDLER_PANEL_GAME_OVER]
+        // Menampilkan panel Permainan Berakhir beserta skor akhir ketika seluruh nyawa pemain telah habis.
         private void TanganiPermainanBerakhir(int skorAkhir)
         {
             SembunyikanSemuaPanel();
@@ -350,8 +379,8 @@ namespace RetroGridBreaker.Antarmuka
             }
         }
 
-        // ==================== AKSI TOMBOL ====================
-
+        // [KEYWORD: AKSI_TOMBOL_NAVIGASI]
+        // Kumpulan fungsi aksi tombol yang meneruskan perintah pemain ke PengelolaPermainan atau berpindah antar panel.
         private void SaatMulaiDitekan()
         {
             SaatPilihTingkatDitekan(0);
@@ -417,6 +446,9 @@ namespace RetroGridBreaker.Antarmuka
             TampilkanTampilanMenuUtama();
         }
 
+        // [KEYWORD: AKSI_KELUAR_KE_HUB]
+        // Mereset Time.timeScale = 1f dan mengecek Application.CanStreamedLevelBeLoaded("Scene_MainMenu"):
+        // Jika Landing Page Kelompok 4 (A.T.E.S ARCADE) terdaftar di Build Settings, hentikan musik lalu kembali ke Hub.
         private void SaatKeluarDitekan()
         {
             if (PengelolaSuara.Instansi != null)
@@ -426,7 +458,6 @@ namespace RetroGridBreaker.Antarmuka
 
             Time.timeScale = 1f;
 
-            // Jika sudah digabung dengan Hub Menu Utama tim (Scene_MainMenu), kembali ke Hub
             if (Application.CanStreamedLevelBeLoaded("Scene_MainMenu"))
             {
                 if (PengelolaSuara.Instansi != null)
@@ -488,7 +519,8 @@ namespace RetroGridBreaker.Antarmuka
             }
         }
 
-        // Menampilkan Menu Utama dan menyembunyikan bilah skor/nyawa permainan
+        // [KEYWORD: KONTROL_VISIBILITAS_PANEL]
+        // Mengatur tampil/sembunyinya panel Menu Utama dan seluruh overlay agar tidak pernah saling menumpuk.
         private void TampilkanTampilanMenuUtama()
         {
             SembunyikanSemuaPanel();
@@ -496,7 +528,6 @@ namespace RetroGridBreaker.Antarmuka
             if (panelMenuUtama != null) panelMenuUtama.SetActive(true);
         }
 
-        // Menyembunyikan seluruh panel lapisan sebelum membuka panel yang dituju
         private void SembunyikanSemuaPanel()
         {
             if (panelMenuUtama != null) panelMenuUtama.SetActive(false);

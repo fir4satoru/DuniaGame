@@ -2,26 +2,39 @@ using UnityEngine;
 
 namespace RetroGridBreaker.Inti
 {
-    /// <summary>
-    /// Mengelola musik latar menu dan permainan serta seluruh efek suara secara terpusat.
-    /// Bertahan lintas adegan dan menyimpan preferensi volume ke penyimpanan lokal.
-    /// </summary>
+    // [KEYWORD: PENGELOLA_SUARA_CORE]
+    // Pengendali Audio Terpusat (Audio Manager):
+    // Mengatur pemutaran musik latar (BGM) Menu Utama & Permainan serta 12 efek suara (SFX) interaksi game.
+    // Menyimpan preferensi volume secara permanen via PlayerPrefs dan bertahan lintas scene via DontDestroyOnLoad.
+    // Menjadi rujukan bagi PengelolaPermainan, PengelolaAntarmuka, dan PengendaliBola melalui "PengelolaSuara.Instansi".
     public class PengelolaSuara : MonoBehaviour
     {
+        // [KEYWORD: KUNCI_PLAYERPREFS_AUDIO]
+        // Nama kunci penyimpanan lokal PlayerPrefs untuk volume musik latar dan efek suara.
         private const string KunciVolumeMusik = "RGB_Volume_Musik";
         private const string KunciVolumeEfek = "RGB_Volume_Efek";
 
+        // [KEYWORD: PENGELOLA_SUARA_SINGLETON]
+        // Referensi statis Singleton agar seluruh skrip dapat memutar suara lewat "PengelolaSuara.Instansi".
         public static PengelolaSuara Instansi { get; private set; }
 
         [Header("Sumber Suara")]
+        // [KEYWORD: AUDIO_SOURCES]
+        // Komponen AudioSource khusus musik latar (looping terus-menerus).
         [SerializeField] private AudioSource sumberMusik;
+        // Komponen AudioSource khusus efek suara singkat (memakai PlayOneShot agar efek dapat bertumpuk).
         [SerializeField] private AudioSource sumberEfek;
 
         [Header("Musik Latar")]
+        // [KEYWORD: KLIP_BGM]
+        // Klip musik latar santai untuk Menu Utama (Musik_MenuUtama.wav).
         [SerializeField] private AudioClip musikMenuUtama;
+        // Klip musik latar cepat untuk sesi Permainan aktif (Musik_Permainan.wav).
         [SerializeField] private AudioClip musikPermainan;
 
         [Header("Efek Suara")]
+        // [KEYWORD: KLIP_SFX]
+        // Kumpulan 12 klip efek suara retro untuk pantulan, pecah balok, penguat, nyawa, menang/kalah, dan tombol UI.
         [SerializeField] private AudioClip efekPantulPemukul;
         [SerializeField] private AudioClip efekPantulDinding;
         [SerializeField] private AudioClip efekBalokHancur;
@@ -36,15 +49,22 @@ namespace RetroGridBreaker.Inti
         [SerializeField] private AudioClip efekKlikTombol;
 
         [Header("Volume Bawaan")]
+        // [KEYWORD: VOLUME_BAWAAN]
+        // Nilai volume awal jika pemain belum pernah mengubah slider di menu Pengaturan.
         [Range(0f, 1f)] [SerializeField] private float volumeMusikBawaan = 0.55f;
         [Range(0f, 1f)] [SerializeField] private float volumeEfekBawaan = 0.85f;
 
+        // Properti baca-saja untuk menyelaraskan posisi slider UI di PengelolaAntarmuka.
         public float VolumeMusik { get; private set; }
         public float VolumeEfek { get; private set; }
 
+        // [KEYWORD: AUDIO_AWAKE_SINGLETON]
+        // Inisialisasi Singleton:
+        // 1. Menghancurkan duplikat jika sudah ada PengelolaSuara aktif.
+        // 2. Memanggil DontDestroyOnLoad(gameObject) agar objek suara tetap hidup saat pindah scene.
+        // 3. Menyiapkan AudioSource dan memuat volume tersimpan dari PlayerPrefs.
         private void Awake()
         {
-            // Pastikan hanya ada satu pengelola suara aktif lintas adegan
             if (Instansi != null && Instansi != this)
             {
                 Destroy(gameObject);
@@ -58,7 +78,8 @@ namespace RetroGridBreaker.Inti
             MuatPengaturanVolume();
         }
 
-        // Memastikan AudioSource untuk musik latar dan efek suara sudah siap dipakai
+        // [KEYWORD: PASTIKAN_AUDIO_SOURCE]
+        // Menjamin sumberMusik (loop = true) dan sumberEfek (loop = false) siap pakai dalam mode 2D (spatialBlend = 0f).
         private void PastikanSumberSuara()
         {
             if (sumberMusik == null)
@@ -78,9 +99,8 @@ namespace RetroGridBreaker.Inti
             sumberEfek.spatialBlend = 0f;
         }
 
-        /// <summary>
-        /// Memuat nilai volume tersimpan dan langsung menerapkannya ke sumber suara.
-        /// </summary>
+        // [KEYWORD: MUAT_VOLUME_PLAYERPREFS]
+        // Membaca volume musik dan efek dari PlayerPrefs.GetFloat lalu membatasinya dengan Mathf.Clamp01 (rentang 0..1).
         private void MuatPengaturanVolume()
         {
             VolumeMusik = Mathf.Clamp01(PlayerPrefs.GetFloat(KunciVolumeMusik, volumeMusikBawaan));
@@ -88,7 +108,8 @@ namespace RetroGridBreaker.Inti
             TerapkanVolume();
         }
 
-        // Menerapkan nilai volume terbaru ke kedua AudioSource
+        // [KEYWORD: TERAPKAN_VOLUME]
+        // Menyalin nilai VolumeMusik dan VolumeEfek langsung ke properti .volume milik masing-masing AudioSource.
         private void TerapkanVolume()
         {
             if (sumberMusik != null)
@@ -101,9 +122,9 @@ namespace RetroGridBreaker.Inti
             }
         }
 
-        /// <summary>
-        /// Mengatur volume musik latar dan menyimpannya ke preferensi lokal.
-        /// </summary>
+        // [KEYWORD: ATUR_VOLUME_MUSIK]
+        // Dipanggil oleh slider Volume Musik di PengelolaAntarmuka:
+        // Membatasi nilai dengan Mathf.Clamp01 (0..1), menerapkan langsung ke sumberMusik, dan menyimpannya via PlayerPrefs.Save().
         public void AturVolumeMusik(float nilai)
         {
             VolumeMusik = Mathf.Clamp01(nilai);
@@ -112,9 +133,9 @@ namespace RetroGridBreaker.Inti
             PlayerPrefs.Save();
         }
 
-        /// <summary>
-        /// Mengatur volume efek suara dan menyimpannya ke preferensi lokal.
-        /// </summary>
+        // [KEYWORD: ATUR_VOLUME_EFEK]
+        // Dipanggil oleh slider Volume Efek Suara di PengelolaAntarmuka:
+        // Membatasi nilai dengan Mathf.Clamp01 (0..1), menerapkan langsung ke sumberEfek, dan menyimpannya via PlayerPrefs.Save().
         public void AturVolumeEfek(float nilai)
         {
             VolumeEfek = Mathf.Clamp01(nilai);
@@ -123,25 +144,18 @@ namespace RetroGridBreaker.Inti
             PlayerPrefs.Save();
         }
 
-        /// <summary>
-        /// Memutar musik latar Menu Utama tanpa mengulang bila lagu yang sama sudah berjalan.
-        /// </summary>
+        // [KEYWORD: KONTROL_BGM]
+        // Memutar musik latar Menu Utama, Permainan, atau menghentikan musik (dipanggil saat keluar ke Hub A.T.E.S ARCADE).
         public void PutarMusikMenuUtama()
         {
             PutarKlipMusik(musikMenuUtama);
         }
 
-        /// <summary>
-        /// Memutar musik latar Permainan tanpa mengulang bila lagu yang sama sudah berjalan.
-        /// </summary>
         public void PutarMusikPermainan()
         {
             PutarKlipMusik(musikPermainan);
         }
 
-        /// <summary>
-        /// Menghentikan musik latar yang sedang diputar.
-        /// </summary>
         public void HentikanMusik()
         {
             if (sumberMusik != null && sumberMusik.isPlaying)
@@ -150,7 +164,8 @@ namespace RetroGridBreaker.Inti
             }
         }
 
-        // Memutar lagu baru jika berbeda dari lagu yang sedang berjalan
+        // [KEYWORD: GANTI_KLIP_BGM_AMAN]
+        // Mengganti klip musik latar hanya jika berbeda dari klip yang sedang berputar agar musik tidak terputus/mengulang sendiri.
         private void PutarKlipMusik(AudioClip klip)
         {
             if (sumberMusik == null || klip == null)
@@ -170,7 +185,9 @@ namespace RetroGridBreaker.Inti
             sumberMusik.Play();
         }
 
-        // Memutar efek suara singkat satu kali tanpa memotong efek lain
+        // [KEYWORD: PUTAR_SFX_ONESHOT]
+        // Memutar klip efek suara dengan AudioSource.PlayOneShot (memungkinkan beberapa SFX berbunyi bersamaan).
+        // skalaVolume dibatasi dengan Mathf.Clamp01 agar tidak melebihi batas aman 0..1.
         private void PutarEfek(AudioClip klip, float skalaVolume = 1f)
         {
             if (sumberEfek == null || klip == null || VolumeEfek <= 0.001f)
@@ -181,6 +198,8 @@ namespace RetroGridBreaker.Inti
             sumberEfek.PlayOneShot(klip, Mathf.Clamp01(skalaVolume));
         }
 
+        // [KEYWORD: API_EFEK_SUARA]
+        // Fungsi pemanggil cepat untuk masing-masing efek suara yang dipakai oleh skrip Gameplay dan UI.
         public void PutarPantulPemukul() => PutarEfek(efekPantulPemukul, 0.9f);
         public void PutarPantulDinding() => PutarEfek(efekPantulDinding, 0.7f);
         public void PutarBalokHancur() => PutarEfek(efekBalokHancur, 0.85f);

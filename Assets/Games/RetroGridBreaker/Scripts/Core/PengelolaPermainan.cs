@@ -7,42 +7,57 @@ using RetroGridBreaker.Permainan;
 
 namespace RetroGridBreaker.Inti
 {
-    /// <summary>
-    /// Pengendali utama alur permainan "Retro Grid Breaker".
-    /// Mengatur tingkat, skor, nyawa, bola kembar tiga, penguat terpusat, jeda, dan perpindahan adegan.
-    /// </summary>
+    // [KEYWORD: PENGELOLA_PERMAINAN_CORE]
+    // Pengendali Utama Siklus Permainan (Core Game Loop & State Manager):
+    // Mengatur status global (MenuUtama, Bermain, Dijeda, TingkatSelesai, SemuaTingkatSelesai, Kalah),
+    // pembuatan grid balok per tingkat, sistem 3 nyawa, skor akumulatif, Bola Kembar Tiga (total 3 bola),
+    // durasi Coroutine Pelindung Bawah secara terpusat, serta penyiaran event ke PengelolaAntarmuka.
+    // Menjadi pusat rujukan bagi PengelolaAntarmuka, PengendaliPemukul, PengendaliBola, Balok, ItemPenguat, dan ZonaJatuh.
     public class PengelolaPermainan : MonoBehaviour
     {
+        // [KEYWORD: KONSTANTA_PERMAINAN]
+        // Nama adegan utama dan batas total maksimum bola saat power-up Bola Kembar Tiga aktif (total 3, bukan +3).
         public const string NamaAdeganUtama = "PermainanUtama";
         private const int BatasTotalBolaKembarTiga = 3;
 
-        /// <summary>
-        /// Indeks tingkat awal yang dipilih dari Menu Utama (0 = Tingkat 1, 1 = Tingkat 2, 2 = Tingkat 3).
-        /// </summary>
+        // [KEYWORD: INDEKS_TINGKAT_AWAL]
+        // Menyimpan tingkat awal yang dipilih pemain dari Menu Utama (0 = Tingkat 1, 1 = Tingkat 2, 2 = Tingkat 3).
         public static int IndeksTingkatAwal { get; set; } = 0;
 
+        // [KEYWORD: PENGELOLA_PERMAINAN_SINGLETON]
+        // Referensi statis global agar skrip lain dapat mengakses status/fungsi lewat "PengelolaPermainan.Instansi".
         public static PengelolaPermainan Instansi { get; private set; }
 
         [Header("Konfigurasi Tingkat (Minimal 3 Tingkat)")]
+        // [KEYWORD: DAFTAR_KONFIGURASI_TINGKAT]
+        // Array berisi aset ScriptableObject Tingkat_01, Tingkat_02, dan Tingkat_03.
         [SerializeField] private KonfigurasiTingkat[] daftarTingkat;
 
         [Header("Aturan Permainan")]
+        // [KEYWORD: PARAMETER_ATURAN_GAME]
+        // Jumlah nyawa awal pemain (default: 3 nyawa).
         [SerializeField] private int nyawaAwal = 3;
+        // Durasi aktif penghalang Pelindung Bawah dalam satuan detik (default: 8 detik).
         [SerializeField] private float durasiPelindungBawah = 8f;
 
         [Header("Referensi Cetakan (Prefab)")]
+        // [KEYWORD: REFERENSI_PREFAB]
+        // Prefab bola, balok, dan item penguat yang di-Instantiate secara dinamis selama permainan berlangsung.
         [SerializeField] private PengendaliBola cetakanBola;
         [SerializeField] private Balok cetakanBalok;
         [SerializeField] private ItemPenguat cetakanItemPenguat;
 
         [Header("Referensi Objek di Adegan Permainan")]
+        // [KEYWORD: REFERENSI_OBJEK_ARENA]
+        // Referensi objek di scene (Pemukul, Pelindung Bawah, Batas Arena, serta wadah Hierarchy untuk Balok & Objek Dinamis).
         [SerializeField] private PengendaliPemukul pemukul;
         [SerializeField] private PengendaliPelindungBawah pelindungBawah;
         [SerializeField] private BatasArena batasArena;
         [SerializeField] private Transform wadahBalok;
         [SerializeField] private Transform wadahObjekDinamis;
 
-        // Kejadian untuk memperbarui antarmuka saat nilai berubah (tanpa alokasi teks di Update)
+        // [KEYWORD: EVENT_UI_EVENT_DRIVEN]
+        // Kumpulan C# Action event untuk memperbarui PengelolaAntarmuka hanya saat nilai berubah (menghindari alokasi string di Update).
         public event Action<int> SaatSkorBerubah;
         public event Action<int> SaatNyawaBerubah;
         public event Action<int, int, string> SaatTingkatBerubah;
@@ -51,6 +66,8 @@ namespace RetroGridBreaker.Inti
         public event Action<int> SaatPermainanBerakhir;
         public event Action<bool, int> SaatStatusPelindungBerubah;
 
+        // [KEYWORD: PROPERTI_STATUS_GLOBAL]
+        // Properti baca-saja status permainan, skor, nyawa, indeks tingkat, dan konfigurasi tingkat yang sedang aktif.
         public StatusPermainan StatusSaatIni { get; private set; } = StatusPermainan.MenuUtama;
         public int SkorSaatIni { get; private set; }
         public int NyawaSaatIni { get; private set; }
@@ -62,13 +79,19 @@ namespace RetroGridBreaker.Inti
                 ? daftarTingkat[IndeksTingkatSaatIni]
                 : null;
 
+        // [KEYWORD: PELACAK_OBJEK_AKTIF]
+        // Daftar referensi seluruh bola, item penguat, dan balok yang sedang aktif agar mudah dibersihkan saat transisi.
         private readonly List<PengendaliBola> daftarBolaAktif = new List<PengendaliBola>();
         private readonly List<ItemPenguat> daftarPenguatAktif = new List<ItemPenguat>();
         private readonly List<Balok> daftarBalokAktif = new List<Balok>();
 
+        // Referensi Coroutine tunggal Pelindung Bawah agar bisa dihentikan/diperbarui tanpa duplikasi.
         private Coroutine prosesPelindungBawah;
+        // Penghitung jumlah balok tersisa pada tingkat aktif (mencapai 0 -> Tingkat Selesai).
         private int sisaBalok;
 
+        // [KEYWORD: GAME_MANAGER_AWAKE]
+        // Menetapkan pola Singleton dan melengkapi referensi objek scene secara otomatis bila belum terpasang di Inspector.
         private void Awake()
         {
             if (Instansi != null && Instansi != this)
@@ -81,15 +104,18 @@ namespace RetroGridBreaker.Inti
             TemukanReferensiAdegan();
         }
 
+        // [KEYWORD: GAME_MANAGER_START]
+        // Memastikan Time.timeScale = 1f lalu langsung masuk ke kondisi MenuUtama dalam adegan tunggal.
         private void Start()
         {
             Time.timeScale = 1f;
             KembaliKeMenuUtama(putarSuaraKlik: false);
         }
 
+        // [KEYWORD: INPUT_JEDA_KEYBOARD]
+        // Mendeteksi tombol Escape atau P (Input.GetKeyDown) untuk beralih antara status Bermain dan Dijeda.
         private void Update()
         {
-            // Tombol Escape atau P untuk jeda dan melanjutkan selama bermain atau dijeda
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
             {
                 if (StatusSaatIni == StatusPermainan.Bermain)
@@ -103,6 +129,8 @@ namespace RetroGridBreaker.Inti
             }
         }
 
+        // [KEYWORD: PEMBERSIHAN_SIKLUS_OBJEK]
+        // Menghentikan seluruh Coroutine saat objek nonaktif dan selalu mengembalikan Time.timeScale = 1f saat dihancurkan.
         private void OnDisable()
         {
             HentikanSemuaProsesTerpusat();
@@ -117,7 +145,8 @@ namespace RetroGridBreaker.Inti
             Time.timeScale = 1f;
         }
 
-        // Mencari referensi komponen di adegan secara otomatis bila belum diisi di Inspector
+        // [KEYWORD: CARI_REFERENSI_OTOMATIS]
+        // Menggunakan FindFirstObjectByType<T>() (API standar Unity 2023) untuk menemukan Pemukul, Pelindung, dan BatasArena jika kosong.
         private void TemukanReferensiAdegan()
         {
             if (pemukul == null)
@@ -144,9 +173,9 @@ namespace RetroGridBreaker.Inti
             }
         }
 
-        /// <summary>
-        /// Memulai permainan langsung dari Menu Utama pada tingkat yang dipilih (0 = Tingkat 1, 1 = Tingkat 2, 2 = Tingkat 3).
-        /// </summary>
+        // [KEYWORD: MULAI_DARI_MENU_UTAMA]
+        // Dipanggil PengelolaAntarmuka saat pemain klik MULAI PERMAINAN atau TINGKAT 1/2/3:
+        // Membatasi indeks dengan Mathf.Clamp, memutar musik permainan, mengaktifkan pemukul, lalu memulai permainan baru.
         public void MulaiDariMenuUtama(int indeksTingkat)
         {
             int batasMaks = daftarTingkat != null && daftarTingkat.Length > 0 ? daftarTingkat.Length - 1 : 0;
@@ -166,9 +195,8 @@ namespace RetroGridBreaker.Inti
             MulaiPermainanBaru();
         }
 
-        /// <summary>
-        /// Memulai permainan baru dari tingkat yang dipilih (bawaan Tingkat 1) dengan skor 0 dan nyawa penuh.
-        /// </summary>
+        // [KEYWORD: MULAI_PERMAINAN_BARU]
+        // Mereset Time.timeScale ke 1f, membersihkan sisa ronde, mereset skor ke 0 dan nyawa ke 3 (Mathf.Max), lalu memuat tingkat terpilih.
         public void MulaiPermainanBaru()
         {
             Time.timeScale = 1f;
@@ -190,9 +218,8 @@ namespace RetroGridBreaker.Inti
             MuatTingkat(IndeksTingkatSaatIni);
         }
 
-        /// <summary>
-        /// Mengulang permainan dari awal (Tingkat 1, skor kembali 0, nyawa penuh).
-        /// </summary>
+        // [KEYWORD: ULANGI_PERMAINAN]
+        // Dihubungkan ke tombol "ULANGI PERMAINAN" pada panel Jeda, Kemenangan (Tingkat 3), dan Permainan Berakhir.
         public void UlangiPermainan()
         {
             if (PengelolaSuara.Instansi != null)
@@ -204,9 +231,8 @@ namespace RetroGridBreaker.Inti
             MulaiPermainanBaru();
         }
 
-        /// <summary>
-        /// Berpindah ke tingkat berikutnya sambil mempertahankan skor yang sudah terkumpul.
-        /// </summary>
+        // [KEYWORD: LANJUT_TINGKAT_BERIKUTNYA]
+        // Berpindah ke tingkat selanjutnya sambil mempertahankan SkorSaatIni yang sudah terkumpul.
         public void LanjutKeTingkatBerikutnya()
         {
             if (daftarTingkat == null || IndeksTingkatSaatIni + 1 >= daftarTingkat.Length)
@@ -225,9 +251,8 @@ namespace RetroGridBreaker.Inti
             MuatTingkat(IndeksTingkatSaatIni);
         }
 
-        /// <summary>
-        /// Menjeda permainan dan menghentikan simulasi waktu secara aman.
-        /// </summary>
+        // [KEYWORD: JEDA_DAN_LANJUTKAN]
+        // Menghentikan simulasi waktu (Time.timeScale = 0f) saat dijeda dan memulihkannya (Time.timeScale = 1f) saat dilanjutkan.
         public void JedaPermainan()
         {
             if (StatusSaatIni != StatusPermainan.Bermain)
@@ -244,9 +269,6 @@ namespace RetroGridBreaker.Inti
             }
         }
 
-        /// <summary>
-        /// Melanjutkan permainan dari kondisi jeda.
-        /// </summary>
         public void LanjutkanPermainan()
         {
             if (StatusSaatIni != StatusPermainan.Dijeda)
@@ -263,9 +285,8 @@ namespace RetroGridBreaker.Inti
             }
         }
 
-        /// <summary>
-        /// Membersihkan seluruh keadaan permainan dan kembali menampilkan Menu Utama dalam adegan yang sama.
-        /// </summary>
+        // [KEYWORD: KEMBALI_KE_MENU_UTAMA]
+        // Membersihkan bola, penguat, coroutine, dan balok, menyembunyikan pemukul, mengembalikan musik menu, dan reset Time.timeScale = 1f.
         public void KembaliKeMenuUtama(bool putarSuaraKlik = true)
         {
             if (PengelolaSuara.Instansi != null)
@@ -289,7 +310,8 @@ namespace RetroGridBreaker.Inti
             AturStatus(StatusPermainan.MenuUtama);
         }
 
-        // Menyiapkan arena untuk tingkat tertentu: bersihkan sisa ronde, bangun balok, lalu pasang bola
+        // [KEYWORD: MUAT_TINGKAT_FLOW]
+        // Menyiapkan arena untuk indeksTingkat tertentu: bersihkan arena lama, reset posisi pemukul, bangun grid balok, dan pasang bola utama.
         private void MuatTingkat(int indeksTingkat)
         {
             BersihkanKeadaanSementara();
@@ -316,7 +338,8 @@ namespace RetroGridBreaker.Inti
             SaatTingkatBerubah?.Invoke(konfigurasi.nomorTingkat, daftarTingkat.Length, konfigurasi.judulTingkat);
         }
 
-        // Menyusun grid balok berdasarkan huruf pola pada aset KonfigurasiTingkat
+        // [KEYWORD: BANGUN_GRID_BALOK]
+        // Membaca barisPola dari KonfigurasiTingkat, menghitung posisi X simetris di tengah layar, lalu memunculkan tiap Balok via Instantiate().
         private void BangunSusunanBalok(KonfigurasiTingkat konfigurasi)
         {
             sisaBalok = 0;
@@ -356,7 +379,8 @@ namespace RetroGridBreaker.Inti
             }
         }
 
-        // Membuat 1 bola utama yang menempel di atas pemukul dan siap diluncurkan pemain
+        // [KEYWORD: MUNCULKAN_BOLA_UTAMA]
+        // Memunculkan 1 bola baru dari cetakanBola, mengatur kecepatan sesuai tingkat aktif, lalu menempelkannya di atas pemukul.
         private void MunculkanBolaDiPemukul(KonfigurasiTingkat konfigurasi)
         {
             if (cetakanBola == null || pemukul == null)
@@ -376,9 +400,9 @@ namespace RetroGridBreaker.Inti
             daftarBolaAktif.Add(bola);
         }
 
-        /// <summary>
-        /// Dipanggil oleh Balok tepat satu kali saat hancur.
-        /// </summary>
+        // [KEYWORD: TANGANI_BALOK_HANCUR]
+        // Dipanggil oleh Balok tepat satu kali (anti double-hit):
+        // Mengurangi sisaBalok, menambah skor, memutar SFX, menjatuhkan item penguat bila balok khusus, dan mengecek kondisi menang.
         public void TanganiBalokHancur(Balok balok, JenisBalok jenis, int nilaiSkor, Vector3 posisi)
         {
             if (StatusSaatIni != StatusPermainan.Bermain)
@@ -413,14 +437,15 @@ namespace RetroGridBreaker.Inti
                 MunculkanItemPenguat(JenisPenguat.PelindungBawah, posisi);
             }
 
-            // Periksa apakah seluruh balok pada tingkat ini telah habis
+            // Jika seluruh balok habis -> masuk layar Kemenangan
             if (sisaBalok <= 0)
             {
                 TanganiTingkatSelesai();
             }
         }
 
-        // Menambah skor pemain dan mengirim event agar teks HUD ikut diperbarui
+        // [KEYWORD: TAMBAH_SKOR]
+        // Menambah SkorSaatIni dan memicu event SaatSkorBerubah agar teks HUD langsung diperbarui.
         private void TambahSkor(int tambahan)
         {
             if (tambahan <= 0)
@@ -432,7 +457,8 @@ namespace RetroGridBreaker.Inti
             SaatSkorBerubah?.Invoke(SkorSaatIni);
         }
 
-        // Menjatuhkan kapsul item penguat dari posisi balok khusus yang baru hancur
+        // [KEYWORD: MUNCULKAN_ITEM_PENGUAT]
+        // Memunculkan prefab ItemPenguat di posisi balok khusus yang hancur dan mencatatnya ke daftarPenguatAktif.
         private void MunculkanItemPenguat(JenisPenguat jenis, Vector3 posisiMuncul)
         {
             if (cetakanItemPenguat == null)
@@ -446,9 +472,8 @@ namespace RetroGridBreaker.Inti
             daftarPenguatAktif.Add(item);
         }
 
-        /// <summary>
-        /// Dipanggil ketika pemain menangkap item penguat menggunakan pemukul.
-        /// </summary>
+        // [KEYWORD: TANGANI_PENGUAT_TERTANGKAP]
+        // Dipanggil oleh ItemPenguat saat menyentuh pemukul: memutar SFX dan mengaktifkan Bola Kembar Tiga atau Pelindung Bawah.
         public void TanganiPenguatTertangkap(ItemPenguat item, JenisPenguat jenis)
         {
             daftarPenguatAktif.Remove(item);
@@ -474,18 +499,17 @@ namespace RetroGridBreaker.Inti
             }
         }
 
-        /// <summary>
-        /// Dipanggil ketika item penguat melewati batas bawah tanpa tertangkap pemukul.
-        /// Tidak mengurangi nyawa pemain.
-        /// </summary>
+        // [KEYWORD: TANGANI_PENGUAT_TERLEWAT]
+        // Menghapus item penguat dari daftar aktif saat jatuh melewati ZonaJatuh tanpa mengurangi nyawa pemain.
         public void TanganiPenguatTerlewat(ItemPenguat item)
         {
             daftarPenguatAktif.Remove(item);
         }
 
-        /// <summary>
-        /// Penguat "Bola Kembar Tiga": menghasilkan TOTAL 3 bola aktif (bukan 3 bola tambahan).
-        /// </summary>
+        // [KEYWORD: LOGIKA_BOLA_KEMBAR_TIGA]
+        // Menghasilkan TOTAL 3 bola aktif (bukan 3 bola tambahan):
+        // Menghitung kekurangan bola dengan Mathf.Max(0, 3 - daftarBolaAktif.Count), memutar arah gerak dengan PutarVektor (-25° & +25°),
+        // membatasi posisi X dengan Mathf.Clamp agar tidak menembus dinding, lalu langsung meluncurkannya.
         private void AktifkanBolaKembarTiga()
         {
             daftarBolaAktif.RemoveAll(b => b == null);
@@ -509,7 +533,7 @@ namespace RetroGridBreaker.Inti
             int bolaTambahanDiperlukan = Mathf.Max(0, BatasTotalBolaKembarTiga - daftarBolaAktif.Count);
             if (bolaTambahanDiperlukan == 0)
             {
-                // Sudah terdapat 3 bola aktif; berikan tambahan skor kecil tanpa melebihi 3 bola
+                // Jika sudah ada 3 bola aktif, berikan bonus skor 50 tanpa menambah bola melewati batas 3
                 TambahSkor(50);
                 return;
             }
@@ -528,7 +552,7 @@ namespace RetroGridBreaker.Inti
             {
                 Vector2 arah = PutarVektor(arahDasar, sudutSebar[i]).normalized;
 
-                // Pastikan arah menyebar aman (tidak terlalu mendatar)
+                // Cegah arah menyebar terlalu datar agar bola tetap memantul naik/turun
                 if (Mathf.Abs(arah.y) < 0.3f)
                 {
                     arah.y = arah.y >= 0f ? 0.35f : -0.35f;
@@ -555,10 +579,9 @@ namespace RetroGridBreaker.Inti
             }
         }
 
-        /// <summary>
-        /// Penguat "Pelindung Bawah": mengaktifkan penghalang bawah secara terpusat.
-        /// Menghentikan proses lama sebelum memulai baru agar tidak ada efek ganda.
-        /// </summary>
+        // [KEYWORD: COROUTINE_PELINDUNG_BAWAH]
+        // Mengelola durasi Pelindung Bawah secara terpusat:
+        // Memanggil StopCoroutine() bila sudah aktif lalu StartCoroutine() baru agar timer di-refresh tanpa duplikasi efek.
         private void AktifkanPelindungBawah(float durasi)
         {
             if (pelindungBawah == null)
@@ -580,7 +603,8 @@ namespace RetroGridBreaker.Inti
             prosesPelindungBawah = StartCoroutine(JalankanDurasiPelindungBawah(durasi));
         }
 
-        // Menjalankan hitung mundur durasi Pelindung Bawah lalu mematikannya otomatis saat habis
+        // [KEYWORD: TIMER_PELINDUNG_BAWAH]
+        // Menghitung mundur sisa waktu memakai Time.deltaTime dan Mathf.CeilToInt, lalu mengirim event ke HUD hanya saat angkanya berubah.
         private IEnumerator JalankanDurasiPelindungBawah(float durasi)
         {
             pelindungBawah.AturAktif(true);
@@ -605,10 +629,11 @@ namespace RetroGridBreaker.Inti
             prosesPelindungBawah = null;
         }
 
-        /// <summary>
-        /// Dipanggil oleh ZonaJatuh ketika sebuah bola melewati batas bawah.
-        /// Nyawa HANYA berkurang 1 kali ketika SELURUH bola aktif sudah habis.
-        /// </summary>
+        // [KEYWORD: LOGIKA_BOLA_JATUH_DAN_NYAWA]
+        // Dipanggil ZonaJatuh saat sebuah bola keluar batas bawah:
+        // 1. Menghancurkan bola tersebut dan menghapusnya dari daftarBolaAktif.
+        // 2. Jika masih ada bola lain (daftarBolaAktif.Count > 0), nyawa TIDAK berkurang.
+        // 3. Jika seluruh bola habis, nyawa berkurang 1; jika masih > 0 munculkan bola baru, jika 0 masuk Game Over.
         public void TanganiBolaJatuh(PengendaliBola bola)
         {
             daftarBolaAktif.Remove(bola);
@@ -624,13 +649,11 @@ namespace RetroGridBreaker.Inti
                 return;
             }
 
-            // Jika masih ada bola lain yang aktif (mode Bola Kembar Tiga), nyawa tidak berkurang
             if (daftarBolaAktif.Count > 0)
             {
                 return;
             }
 
-            // Seluruh bola aktif telah jatuh -> kurangi nyawa 1 kali
             NyawaSaatIni = Mathf.Max(0, NyawaSaatIni - 1);
             SaatNyawaBerubah?.Invoke(NyawaSaatIni);
 
@@ -654,7 +677,8 @@ namespace RetroGridBreaker.Inti
             }
         }
 
-        // Dipanggil saat seluruh balok di tingkat aktif habis; tentukan lanjut tingkat atau tamat
+        // [KEYWORD: KONDISI_MENANG_TINGKAT]
+        // Membersihkan objek sementara, mengecek apakah masih ada tingkat berikutnya, memutar SFX menang, dan memicu event panel Kemenangan.
         private void TanganiTingkatSelesai()
         {
             BersihkanKeadaanSementara();
@@ -671,7 +695,8 @@ namespace RetroGridBreaker.Inti
             SaatTingkatSelesai?.Invoke(nomorTingkat, SkorSaatIni, adaTingkatBerikutnya);
         }
 
-        // Dipanggil saat nyawa mencapai 0 untuk menampilkan layar Permainan Berakhir
+        // [KEYWORD: KONDISI_GAME_OVER]
+        // Membersihkan objek sementara, mengubah status ke Kalah, memutar SFX Game Over, dan memicu event panel Permainan Berakhir.
         private void TanganiPermainanBerakhir()
         {
             BersihkanKeadaanSementara();
@@ -685,10 +710,8 @@ namespace RetroGridBreaker.Inti
             SaatPermainanBerakhir?.Invoke(SkorSaatIni);
         }
 
-        /// <summary>
-        /// Membersihkan seluruh objek sementara (bola, item penguat, proses durasi, pelindung bawah).
-        /// Mencegah sisa keadaan aktif saat ulangi permainan, pindah tingkat, kalah, atau kembali ke Menu Utama.
-        /// </summary>
+        // [KEYWORD: BERSIHKAN_STATE_SEMENTARA]
+        // Menghentikan coroutine penguat, mematikan Pelindung Bawah, serta menghancurkan seluruh bola dan item penguat jatuh.
         private void BersihkanKeadaanSementara()
         {
             HentikanSemuaProsesTerpusat();
@@ -718,7 +741,8 @@ namespace RetroGridBreaker.Inti
             daftarPenguatAktif.Clear();
         }
 
-        // Menghapus semua balok di arena sebelum memuat tingkat baru atau kembali ke menu
+        // [KEYWORD: BERSIHKAN_SEMUA_BALOK]
+        // Menghapus seluruh objek Balok di arena maupun anak transform wadahBalok sebelum memuat tingkat baru.
         private void BersihkanSemuaBalok()
         {
             for (int i = daftarBalokAktif.Count - 1; i >= 0; i--)
@@ -741,6 +765,8 @@ namespace RetroGridBreaker.Inti
             sisaBalok = 0;
         }
 
+        // [KEYWORD: HENTIKAN_COROUTINE_TERPUSAT]
+        // Menghentikan Coroutine Pelindung Bawah jika masih berjalan agar tidak ada proses sisa di latar belakang.
         private void HentikanSemuaProsesTerpusat()
         {
             if (prosesPelindungBawah != null)
@@ -750,13 +776,16 @@ namespace RetroGridBreaker.Inti
             }
         }
 
+        // [KEYWORD: UBAH_STATUS_PERMAINAN]
+        // Mengubah StatusSaatIni dan menyiarkannya ke PengelolaAntarmuka lewat event SaatStatusBerubah.
         private void AturStatus(StatusPermainan statusBaru)
         {
             StatusSaatIni = statusBaru;
             SaatStatusBerubah?.Invoke(statusBaru);
         }
 
-        // Memutar arah vektor 2D sebesar sudut tertentu (dipakai untuk sebaran Bola Kembar Tiga)
+        // [KEYWORD: ROTASI_VEKTOR_2D]
+        // Memutar vektor 2D sebesar sudut derajat menggunakan rumus rotasi trigonometri (Mathf.Deg2Rad, Mathf.Cos, Mathf.Sin).
         private static Vector2 PutarVektor(Vector2 vektor, float derajat)
         {
             float radian = derajat * Mathf.Deg2Rad;
