@@ -8,6 +8,13 @@ namespace TikiBallZone
     /// </summary>
     public class ChainManager : MonoBehaviour
     {
+        [Header("Assets (Prefabs & Sprites)")]
+        public GameObject chainBallPrefab;
+        public GameObject popBurstPrefab;
+        public Sprite ballSprite;
+        public Sprite ringSprite;
+        public Sprite glowSprite;
+
         [Header("Kecepatan & Spawn")]
         public float baseSpeed = 0.54f;
         public float maxSpeed = 0.94f;
@@ -145,9 +152,41 @@ namespace TikiBallZone
 
         ChainBall AddBall(float d, int color, Vector2 impactOffset = default)
         {
-            var sr = ZumaArt.NewBall(_world, "ball", color, 12);
-            var go = sr.gameObject;
-            var ball = go.AddComponent<ChainBall>();
+            GameObject go;
+            SpriteRenderer sr;
+            ChainBall ball;
+            if (chainBallPrefab != null)
+            {
+                go = Instantiate(chainBallPrefab, _world);
+                go.name = "ball";
+                sr = go.GetComponent<SpriteRenderer>();
+                if (sr == null) sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = ballSprite != null ? ballSprite : ZumaArt.Ball;
+                sr.color = ZumaArt.BallColors[Mathf.Clamp(color, 0, ZumaArt.BallColors.Length - 1)];
+                sr.sortingOrder = 12;
+
+                Transform rimT = go.transform.Find("rim");
+                SpriteRenderer rim = rimT != null ? rimT.GetComponent<SpriteRenderer>() : null;
+                if (rim == null)
+                    rim = ZumaArt.NewSprite(go.transform, "rim", ringSprite != null ? ringSprite : ZumaArt.Ring, new Color(1f, 0.82f, 0.34f, 1f), 11);
+                else if (ringSprite != null)
+                    rim.sprite = ringSprite;
+                rim.sortingOrder = 11;
+                rim.color = new Color(1f, 0.82f, 0.34f, 1f);
+                rim.transform.localScale = Vector3.one * 1.09f;
+
+                ball = go.GetComponent<ChainBall>();
+                if (ball == null) ball = go.AddComponent<ChainBall>();
+            }
+            else
+            {
+                sr = ZumaArt.NewBall(_world, "ball", color, 12, ballSprite, ringSprite);
+                go = sr.gameObject;
+                ball = go.AddComponent<ChainBall>();
+            }
+
+            ball.glowSprite = glowSprite != null ? glowSprite : ZumaArt.Glow;
+            ball.popBurstPrefab = popBurstPrefab;
             ball.Setup(sr, color, d, GameManager.BallD, impactOffset);
 
             int i = 0;
@@ -226,7 +265,7 @@ namespace TikiBallZone
 
         public void SpawnShot(Vector2 origin, Vector2 dir, int color)
         {
-            var sr = ZumaArt.NewBall(_world, "shot", color, 14);
+            var sr = ZumaArt.NewBall(_world, "shot", color, 14, ballSprite, ringSprite);
             var go = sr.gameObject;
             go.transform.position = new Vector3(origin.x, origin.y, 0f);
             go.transform.localScale = Vector3.one * GameManager.BallD;

@@ -51,6 +51,41 @@ namespace TikiBallZone
             if (chain == null) chain = GetComponent<ChainManager>();
             if (chain == null) chain = gameObject.AddComponent<ChainManager>();
 
+            if (world != null)
+            {
+                ZumaArt.Backdrop = world.backdropSprite;
+                ZumaArt.Tiki = world.tikiSprite;
+                ZumaArt.Glyph = world.glyphSprite;
+                ZumaArt.Sun = world.sunSprite;
+                ZumaArt.Glow = world.glowSprite;
+                ZumaArt.Disc = world.discSprite;
+                ZumaArt.TrackMaterial = world.trackMaterial;
+            }
+            if (player != null)
+            {
+                ZumaArt.Frog = player.frogBodySprite;
+                ZumaArt.FrogBase = player.frogBaseSprite;
+                ZumaArt.Ball = player.ballSprite;
+                ZumaArt.Disc = player.discSprite;
+                ZumaArt.Ring = player.ringSprite;
+            }
+            if (hud != null)
+            {
+                ZumaArt.Frame = hud.frameSprite;
+                ZumaArt.Panel = hud.panelSprite;
+                ZumaArt.PanelSmall = hud.panelSmallSprite;
+                ZumaArt.Gem = hud.gemSprite;
+                ZumaArt.IconPlay = hud.iconPlaySprite;
+                ZumaArt.IconRestart = hud.iconRestartSprite;
+                ZumaArt.IconQuit = hud.iconQuitSprite;
+            }
+            if (chain != null)
+            {
+                ZumaArt.Ball = chain.ballSprite;
+                ZumaArt.Ring = chain.ringSprite;
+                ZumaArt.Glow = chain.glowSprite;
+            }
+
             SetupCamera();
             Path = world.EnsureBuilt();
 
