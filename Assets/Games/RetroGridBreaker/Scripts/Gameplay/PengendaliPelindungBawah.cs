@@ -3,20 +3,24 @@ using RetroGridBreaker.Inti;
 
 namespace RetroGridBreaker.Permainan
 {
-    /// <summary>
-    /// Penghalang mendatar sementara di bawah pemukul (di atas ZonaJatuh)
-    /// yang memantulkan bola selama durasi penguat "Pelindung Bawah" aktif.
-    /// </summary>
+    // [KEYWORD: PELINDUNG_BAWAH_CORE]
+    // Pengendali Penghalang Sementara di Bawah Pemukul (Bottom Shield Controller):
+    // Mengaktifkan atau menonaktifkan BoxCollider2D dan SpriteRenderer penghalang horizontal di atas ZonaJatuh
+    // untuk memantulkan bola selama durasi power-up Pelindung Bawah aktif. Dirujuk oleh PengelolaPermainan & PengendaliBola.
     [RequireComponent(typeof(BoxCollider2D))]
     [RequireComponent(typeof(SpriteRenderer))]
     public class PengendaliPelindungBawah : MonoBehaviour
     {
+        // [KEYWORD: KOMPONEN_PELINDUNG]
+        // Referensi BoxCollider2D (pemantul fisika bola) dan SpriteRenderer (tampilan garis pelindung Terracotta).
         [SerializeField] private BoxCollider2D kotakPelindung;
         [SerializeField] private SpriteRenderer penampilPelindung;
 
+        // Status baca-saja apakah Pelindung Bawah sedang aktif.
         public bool SedangAktif { get; private set; }
 
-        // Saat awal ronde, pelindung bawah selalu dalam keadaan nonaktif
+        // [KEYWORD: PELINDUNG_AWAKE]
+        // Mengambil referensi komponen dan memastikan pelindung selalu mati (nonaktif) saat adegan dimulai.
         private void Awake()
         {
             if (kotakPelindung == null)
@@ -31,9 +35,8 @@ namespace RetroGridBreaker.Permainan
             AturAktif(false);
         }
 
-        /// <summary>
-        /// Mengaktifkan atau menonaktifkan tampilan dan tabrakan pelindung bawah.
-        /// </summary>
+        // [KEYWORD: ATUR_AKTIF_PELINDUNG]
+        // Dipanggil Coroutine di PengelolaPermainan: menghidupkan/mematikan collider dan gambar secara bersamaan.
         public void AturAktif(bool aktif)
         {
             SedangAktif = aktif;

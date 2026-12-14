@@ -2,32 +2,37 @@ using UnityEngine;
 
 namespace RetroGridBreaker.Permainan
 {
-    /// <summary>
-    /// Menyimpan batas geometris area bermain (dinding kiri, kanan, dan atas)
-    /// agar pemukul serta bola selalu terkunci di dalam arena 16:9 dengan rapi.
-    /// </summary>
+    // [KEYWORD: BATAS_ARENA_CORE]
+    // Pengelola Batas Geometris Arena 16:9:
+    // Menyimpan koordinat tepi dalam dinding kiri, kanan, dan atas arena bermain agar pemukul serta bola
+    // tidak pernah keluar atau menembus dinding. Dirujuk oleh PengendaliPemukul dan PengelolaPermainan.
     public class BatasArena : MonoBehaviour
     {
         [Header("Batas Dalam Arena (Koordinat Dunia 16:9)")]
+        // [KEYWORD: KOORDINAT_CADANGAN_ARENA]
+        // Koordinat cadangan bila referensi BoxCollider2D dinding belum diisi di Inspector.
         [SerializeField] private float batasKiriDalam = -8.2f;
         [SerializeField] private float batasKananDalam = 8.2f;
         [SerializeField] private float batasAtasDalam = 4.10f;
         [SerializeField] private float batasBawahDalam = -4.90f;
 
         [Header("Referensi Dinding Arena (Opsional untuk Hitung Otomatis)")]
+        // [KEYWORD: COLLIDER_DINDING]
+        // Referensi BoxCollider2D DindingKiri, DindingKanan, dan DindingAtas untuk pembacaan tepi dalam secara otomatis.
         [SerializeField] private BoxCollider2D dindingKiri;
         [SerializeField] private BoxCollider2D dindingKanan;
         [SerializeField] private BoxCollider2D dindingAtas;
 
-        // Mengambil tepi dalam dinding dari collider bila tersedia, atau pakai koordinat cadangan
+        // [KEYWORD: PROPERTI_TEPI_DALAM]
+        // Membaca sisi dalam collider lewat bounds.max.x / bounds.min.x / bounds.min.y agar selalu akurat mengikuti ukuran dinding.
         public float BatasKiriDalam => dindingKiri != null ? dindingKiri.bounds.max.x : batasKiriDalam;
         public float BatasKananDalam => dindingKanan != null ? dindingKanan.bounds.min.x : batasKananDalam;
         public float BatasAtasDalam => dindingAtas != null ? dindingAtas.bounds.min.y : batasAtasDalam;
         public float BatasBawahDalam => batasBawahDalam;
 
-        /// <summary>
-        /// Membatasi posisi X pemukul agar tepi kiri dan kanannya tidak menembus dinding.
-        /// </summary>
+        // [KEYWORD: CLAMP_POSISI_PEMUKUL]
+        // Membatasi posisi X pemukul memakai Mathf.Clamp(posisiTujuanX, batasMin, batasMaks)
+        // dengan memperhitungkan setengah lebar pemukul dan jarak aman agar tepi pemukul tidak menembus dinding.
         public float BatasiPosisiPemukulX(float posisiTujuanX, float setengahLebarPemukul, float jarakAman = 0.04f)
         {
             float batasMin = BatasKiriDalam + setengahLebarPemukul + jarakAman;
