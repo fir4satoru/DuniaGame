@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TikiBallZone
@@ -329,7 +329,7 @@ namespace TikiBallZone
             }
         }
 
-        public int PickShooterColor()
+        public int PickShooterColor(int excludeColor = -1)
         {
             var found = new List<int>(5);
             for (int i = 0; i < _chain.Count; i++)
@@ -338,7 +338,14 @@ namespace TikiBallZone
                 int c = _chain[i].color;
                 if (!found.Contains(c)) found.Add(c);
             }
-            if (found.Count == 0) return RandomColor(ActiveColors);
+            if (found.Count == 0)
+            {
+                int fallback = RandomColor(ActiveColors);
+                if (fallback == excludeColor) fallback = (fallback + 1) % ActiveColors;
+                return fallback;
+            }
+            if (excludeColor >= 0 && found.Count > 1)
+                found.Remove(excludeColor);
             return found[Random.Range(0, found.Count)];
         }
 
