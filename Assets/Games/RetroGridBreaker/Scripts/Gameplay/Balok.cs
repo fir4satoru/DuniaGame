@@ -12,7 +12,7 @@ namespace RetroGridBreaker.Permainan
     [RequireComponent(typeof(SpriteRenderer))]
     public class Balok : MonoBehaviour
     {
-        [Header("Referensi Tampilan (Diatur Otomatis oleh Pembangun)")]
+        [Header("Referensi Tampilan")]
         // [KEYWORD: VISUAL_BALOK_REFS]
         // Komponen SpriteRenderer, BoxCollider2D, dan 4 sprite Retro 70-an untuk tiap jenis balok.
         [SerializeField] private SpriteRenderer penampilGambar;
