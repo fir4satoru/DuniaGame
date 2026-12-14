@@ -80,6 +80,7 @@ namespace RetroGridBreaker.Permainan
             }
         }
 
+        // Menggerakkan kapsul penguat turun perlahan selama permainan aktif
         private void Update()
         {
             if (sudahDipakai)
@@ -95,6 +96,7 @@ namespace RetroGridBreaker.Permainan
             transform.position += Vector3.down * (kecepatanJatuh * Time.deltaTime);
         }
 
+        // Mendeteksi saat kapsul penguat tertangkap oleh pemukul pemain
         private void OnTriggerEnter2D(Collider2D objekLain)
         {
             if (sudahDipakai)

@@ -117,6 +117,7 @@ namespace RetroGridBreaker.Inti
             Time.timeScale = 1f;
         }
 
+        // Mencari referensi komponen di adegan secara otomatis bila belum diisi di Inspector
         private void TemukanReferensiAdegan()
         {
             if (pemukul == null)
@@ -288,6 +289,7 @@ namespace RetroGridBreaker.Inti
             AturStatus(StatusPermainan.MenuUtama);
         }
 
+        // Menyiapkan arena untuk tingkat tertentu: bersihkan sisa ronde, bangun balok, lalu pasang bola
         private void MuatTingkat(int indeksTingkat)
         {
             BersihkanKeadaanSementara();
@@ -314,6 +316,7 @@ namespace RetroGridBreaker.Inti
             SaatTingkatBerubah?.Invoke(konfigurasi.nomorTingkat, daftarTingkat.Length, konfigurasi.judulTingkat);
         }
 
+        // Menyusun grid balok berdasarkan huruf pola pada aset KonfigurasiTingkat
         private void BangunSusunanBalok(KonfigurasiTingkat konfigurasi)
         {
             sisaBalok = 0;
@@ -353,6 +356,7 @@ namespace RetroGridBreaker.Inti
             }
         }
 
+        // Membuat 1 bola utama yang menempel di atas pemukul dan siap diluncurkan pemain
         private void MunculkanBolaDiPemukul(KonfigurasiTingkat konfigurasi)
         {
             if (cetakanBola == null || pemukul == null)
@@ -416,6 +420,7 @@ namespace RetroGridBreaker.Inti
             }
         }
 
+        // Menambah skor pemain dan mengirim event agar teks HUD ikut diperbarui
         private void TambahSkor(int tambahan)
         {
             if (tambahan <= 0)
@@ -427,6 +432,7 @@ namespace RetroGridBreaker.Inti
             SaatSkorBerubah?.Invoke(SkorSaatIni);
         }
 
+        // Menjatuhkan kapsul item penguat dari posisi balok khusus yang baru hancur
         private void MunculkanItemPenguat(JenisPenguat jenis, Vector3 posisiMuncul)
         {
             if (cetakanItemPenguat == null)
@@ -574,6 +580,7 @@ namespace RetroGridBreaker.Inti
             prosesPelindungBawah = StartCoroutine(JalankanDurasiPelindungBawah(durasi));
         }
 
+        // Menjalankan hitung mundur durasi Pelindung Bawah lalu mematikannya otomatis saat habis
         private IEnumerator JalankanDurasiPelindungBawah(float durasi)
         {
             pelindungBawah.AturAktif(true);
@@ -647,6 +654,7 @@ namespace RetroGridBreaker.Inti
             }
         }
 
+        // Dipanggil saat seluruh balok di tingkat aktif habis; tentukan lanjut tingkat atau tamat
         private void TanganiTingkatSelesai()
         {
             BersihkanKeadaanSementara();
@@ -663,6 +671,7 @@ namespace RetroGridBreaker.Inti
             SaatTingkatSelesai?.Invoke(nomorTingkat, SkorSaatIni, adaTingkatBerikutnya);
         }
 
+        // Dipanggil saat nyawa mencapai 0 untuk menampilkan layar Permainan Berakhir
         private void TanganiPermainanBerakhir()
         {
             BersihkanKeadaanSementara();
@@ -709,6 +718,7 @@ namespace RetroGridBreaker.Inti
             daftarPenguatAktif.Clear();
         }
 
+        // Menghapus semua balok di arena sebelum memuat tingkat baru atau kembali ke menu
         private void BersihkanSemuaBalok()
         {
             for (int i = daftarBalokAktif.Count - 1; i >= 0; i--)
@@ -746,6 +756,7 @@ namespace RetroGridBreaker.Inti
             SaatStatusBerubah?.Invoke(statusBaru);
         }
 
+        // Memutar arah vektor 2D sebesar sudut tertentu (dipakai untuk sebaran Bola Kembar Tiga)
         private static Vector2 PutarVektor(Vector2 vektor, float derajat)
         {
             float radian = derajat * Mathf.Deg2Rad;

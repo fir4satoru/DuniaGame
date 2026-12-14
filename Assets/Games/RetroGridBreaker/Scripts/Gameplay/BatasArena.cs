@@ -19,6 +19,7 @@ namespace RetroGridBreaker.Permainan
         [SerializeField] private BoxCollider2D dindingKanan;
         [SerializeField] private BoxCollider2D dindingAtas;
 
+        // Mengambil tepi dalam dinding dari collider bila tersedia, atau pakai koordinat cadangan
         public float BatasKiriDalam => dindingKiri != null ? dindingKiri.bounds.max.x : batasKiriDalam;
         public float BatasKananDalam => dindingKanan != null ? dindingKanan.bounds.min.x : batasKananDalam;
         public float BatasAtasDalam => dindingAtas != null ? dindingAtas.bounds.min.y : batasAtasDalam;

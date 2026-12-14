@@ -89,6 +89,7 @@ namespace RetroGridBreaker.Antarmuka
             LepaskanPenggeser();
         }
 
+        // Berlangganan semua event dari PengelolaPermainan agar UI hanya update saat data berubah
         private void BerlanggananKePengelolaPermainan()
         {
             pengelolaTerhubung = PengelolaPermainan.Instansi != null
@@ -109,6 +110,7 @@ namespace RetroGridBreaker.Antarmuka
             pengelolaTerhubung.SaatStatusPelindungBerubah += TanganiStatusPelindungBerubah;
         }
 
+        // Melepas langganan event saat objek dihancurkan untuk mencegah kebocoran memori
         private void BerhentiBerlangganan()
         {
             if (pengelolaTerhubung == null)
@@ -126,6 +128,7 @@ namespace RetroGridBreaker.Antarmuka
             pengelolaTerhubung = null;
         }
 
+        // Menghubungkan seluruh tombol antarmuka ke fungsi aksinya masing-masing
         private void HubungkanTombol()
         {
             // Tombol Menu Utama
@@ -182,6 +185,7 @@ namespace RetroGridBreaker.Antarmuka
             }
         }
 
+        // Menyelaraskan posisi penggeser volume dengan nilai tersimpan di PengelolaSuara
         private void SelaraskanPenggeserSuara()
         {
             float musik = PengelolaSuara.Instansi != null ? PengelolaSuara.Instansi.VolumeMusik : 0.55f;
@@ -484,6 +488,7 @@ namespace RetroGridBreaker.Antarmuka
             }
         }
 
+        // Menampilkan Menu Utama dan menyembunyikan bilah skor/nyawa permainan
         private void TampilkanTampilanMenuUtama()
         {
             SembunyikanSemuaPanel();
@@ -491,6 +496,7 @@ namespace RetroGridBreaker.Antarmuka
             if (panelMenuUtama != null) panelMenuUtama.SetActive(true);
         }
 
+        // Menyembunyikan seluruh panel lapisan sebelum membuka panel yang dituju
         private void SembunyikanSemuaPanel()
         {
             if (panelMenuUtama != null) panelMenuUtama.SetActive(false);
