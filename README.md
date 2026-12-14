@@ -23,7 +23,7 @@ Project game 2D berbasis Unity yang dikembangkan bersama oleh tim 4 orang. Repo 
 
 | No | Judul Game | Genre | Pembuat |
 |---|---|---|---|
-| 1 | Grid Breaker |  | Abiyyu Rasya Raihan |
+| 1 | Grid Breaker | Arcade / Casual | Abiyyu Rasya Raihan |
 | 2 | Lobo Run | Top Down Arcade 2D | Alya Yumna Atiqoh Wibowo |
 | 3 | Vintage Bakery | Bakery Vintage 1950s | Ainindra Sasmita Ayu |
 | 4 | Tiki Ball Zone | Puzzle Shooter (bergaya Zuma) | Isfira Nurul Aini |
